@@ -4,6 +4,8 @@
 관리자 화면과 같은 FaqManager.update_faq / delete_faq 를 쓴다.
 - 대표 FAQ: 답변·출처(·분류) 갱신. 질문은 바꾸지 않으므로 임베딩 재계산 불필요.
 - 흡수 FAQ: 삭제 + faq_embeddings.json 에서 제거.
+- 흡수 FAQ 의 질문은 대표 FAQ 의 유사 질문(aliases)으로 남긴다. 임베딩은 흡수 FAQ 의 기존 벡터를
+  대표 ID 로 다시 붙인다(질문 문장이 같으므로 재계산 불필요). --no-aliases 로 끌 수 있다.
 - 다른 FAQ 의 ID 는 바뀌지 않는다.
 
 --dry-run 이면 바뀔 내용만 출력한다. 같은 내용을 두 번 적용해도 결과가 같다(흡수 ID 가 이미 없으면 건너뜀).
@@ -99,6 +101,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--data-dir", default=str(DATA))
+    ap.add_argument("--no-aliases", action="store_true", help="흡수 질문을 유사 질문으로 남기지 않는다")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -130,14 +133,53 @@ def main() -> int:
         print(f"dry-run: 대표 {len(changes)}건 갱신, 흡수 {sum(len(c[1]) for c in changes)}건 삭제 예정")
         return 0
 
+    emb_path = data_dir / "faq_embeddings.json"
+    emb_before = json.loads(emb_path.read_text(encoding="utf-8"))
+    emb_index = {fid: i for i, fid in reversed(list(enumerate(emb_before["ids"])))}  # 첫 행(대표 질문)
+
+    alias_plan: dict[str, list[dict]] = {}
+    for rep, live, _ in changes:
+        for a in live:
+            i = emb_index[a]
+            alias_plan.setdefault(rep, []).append({
+                "question": by_id[a]["question"],
+                "question_normalized": by_id[a]["question_normalized"],
+                "merged_from": a,
+                "_vec": emb_before["vectors"][i],
+                "_emb_q": emb_before["questions"][i],
+            })
+
     for rep, live, p in changes:
         mgr.update_faq(rep, p)
         for a in live:
             assert mgr.delete_faq(a), a
 
+    if not args.no_aliases:
+        data = json.loads((data_dir / "faq.json").read_text(encoding="utf-8"))
+        emb = json.loads(emb_path.read_text(encoding="utf-8"))
+        has_norm = isinstance(emb.get("normalized"), list) and len(emb["normalized"]) == len(emb["ids"])
+        for e in data["entries"]:
+            for al in alias_plan.get(e["id"], []):
+                aliases = e.setdefault("aliases", [])
+                if any(x.get("merged_from") == al["merged_from"] for x in aliases):
+                    continue
+                aliases.append({k: v for k, v in al.items() if not k.startswith("_")})
+                emb["ids"].append(e["id"])
+                emb["questions"].append(al["_emb_q"])
+                emb["vectors"].append(al["_vec"])
+                if has_norm:
+                    emb["normalized"].append(al["question_normalized"])
+        emb["count"] = len(emb["ids"])
+        tmp = data_dir / "faq.json.tmp"
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(data_dir / "faq.json")
+        emb_path.write_text(json.dumps(emb, ensure_ascii=False), encoding="utf-8")
+
     after = mgr._read_data()
     emb = json.loads((data_dir / "faq_embeddings.json").read_text(encoding="utf-8"))
-    print(f"완료: FAQ {after['entry_count']}건, 임베딩 {len(emb['ids'])}건, per_sheet={after['per_sheet']}")
+    n_alias = sum(len(e.get("aliases") or []) for e in after["entries"])
+    print(f"완료: FAQ {after['entry_count']}건(유사 질문 {n_alias}건), 임베딩 {len(emb['ids'])}행, "
+          f"per_sheet={after['per_sheet']}")
     return 0
 
 

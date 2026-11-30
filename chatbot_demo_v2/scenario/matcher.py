@@ -77,15 +77,28 @@ class ScenarioMatcher:
         q = normalized_question or ""
         if not self._keys or not q:
             return []
-        results = process.extract(q, self._keys, scorer=fuzz.ratio, limit=k)
         out: list[dict] = []
-        for key, raw, _ in results:
-            entry = self._choices[key]
+        for entry, raw in self._ranked_entries(q, k):
             out.append({
                 "faq_id": entry.id,
                 "question": entry.question,
                 "score": round(raw / 100.0, 4),
             })
+        return out
+
+    def _ranked_entries(self, q: str, k: int) -> list[tuple]:
+        """[(entry, fuzz 점수 0~100)] 상위 k개. 유사 질문 때문에 같은 FAQ 가 여러 번 나오면 최고 점수 하나만 남긴다."""
+        results = process.extract(q, self._keys, scorer=fuzz.ratio, limit=max(k * 4, 8))
+        seen: set[str] = set()
+        out: list[tuple] = []
+        for key, raw, _ in results:
+            entry = self._choices[key]
+            if entry.id in seen:
+                continue
+            seen.add(entry.id)
+            out.append((entry, raw))
+            if len(out) >= k:
+                break
         return out
 
     def match(self, normalized_question: str) -> MatchResult:
@@ -120,14 +133,11 @@ class ScenarioMatcher:
             )
 
         # 2) RapidFuzz 상위 2건 (fuzz.ratio: 순서 민감, 엄격)
-        results = process.extract(
-            q, self._keys, scorer=fuzz.ratio, limit=2
-        )
-        best_key, best_raw, _ = results[0]
+        results = self._ranked_entries(q, 2)
+        best_entry, best_raw = results[0]
         best = best_raw / 100.0
         second = (results[1][1] / 100.0) if len(results) > 1 else 0.0
         margin_obs = best - second
-        best_entry = self._choices[best_key]
 
         base = dict(
             best_score=best,
@@ -272,8 +282,17 @@ class SemanticScenarioMatcher(ScenarioMatcher):
         cos = self._mat @ q
         pool = np.argsort(-cos)[: max(self._topk, cache_k)]
         hits = self._reranker.rank(question, [self._questions[i] for i in pool])
-        out = [(self._ids[pool[h.index]], self._questions[pool[h.index]], float(h.score))
-               for h in hits]
+        ranked = sorted(((self._ids[pool[h.index]], self._questions[pool[h.index]], float(h.score))
+                         for h in hits), key=lambda t: -t[2])
+        # 유사 질문(aliases) 행은 대표 FAQ 와 같은 id 를 갖는다 → FAQ 별 최고 점수 하나만 남긴다.
+        # 그러지 않으면 대표 FAQ 가 1·2위를 모두 차지해 margin 0 으로 되묻게 된다.
+        seen: set[str] = set()
+        out = []
+        for fid, text, score in ranked:
+            if fid in seen:
+                continue
+            seen.add(fid)
+            out.append((fid, text, score))
         res = out[:cache_k]
         if len(self._score_cache) >= 128:
             self._score_cache.pop(next(iter(self._score_cache)), None)

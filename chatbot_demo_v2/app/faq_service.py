@@ -535,10 +535,13 @@ class FaqManager:
             with self._lock:
                 emb_data = json.loads(self.emb_path.read_text(encoding="utf-8"))
                 if faq_id in emb_data["ids"]:
-                    idx = emb_data["ids"].index(faq_id)
-                    emb_data["ids"].pop(idx)
-                    emb_data["questions"].pop(idx)
-                    emb_data["vectors"].pop(idx)
+                    # 대표 질문 행과 유사 질문(aliases) 행을 모두 지운다. 병렬 배열은 함께 줄인다.
+                    n = len(emb_data["ids"])
+                    keep = [i for i, x in enumerate(emb_data["ids"]) if x != faq_id]
+                    for key in ("ids", "questions", "vectors", "normalized"):
+                        arr = emb_data.get(key)
+                        if isinstance(arr, list) and len(arr) == n:
+                            emb_data[key] = [arr[i] for i in keep]
                     emb_data["count"] = len(emb_data["ids"])
                     self.emb_path.write_text(json.dumps(emb_data, ensure_ascii=False), encoding="utf-8")
                     logger.info("faq_embeddings.json 단건 삭제 완료 [ID: %s]", faq_id)

@@ -56,6 +56,13 @@ def main() -> int:
             continue
         ids.append(e["id"])
         texts.append(q.strip())
+    # 유사 질문(aliases)은 대표 FAQ 와 같은 id 로 뒤에 붙인다(대표 질문 행이 항상 먼저 나온다).
+    for e in entries:
+        for a in e.get("aliases") or []:
+            aq = (a.get("question_normalized") or a.get("question") or "").strip()
+            if aq:
+                ids.append(e["id"])
+                texts.append(aq)
 
     t0 = time.time()
     vecs: list[list[float]] = []

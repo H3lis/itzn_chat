@@ -28,6 +28,9 @@ def load_faq(path: Path) -> FaqStore:
                 question_normalized=raw["question_normalized"],
                 answer=raw["answer"],
                 source_files=list(raw.get("source_files", [])),
+                aliases=[a["question"] for a in raw.get("aliases") or [] if a.get("question")],
+                aliases_normalized=[a.get("question_normalized") or "" for a in raw.get("aliases") or []
+                                    if a.get("question")],
             )
         )
     return FaqStore(entries)

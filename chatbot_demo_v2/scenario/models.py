@@ -20,6 +20,10 @@ class FaqEntry:
     question_normalized: str      # 정규화된 질문(유사도 비교용)
     answer: str                   # 원문 답변 (그대로 반환)
     source_files: list[str] = field(default_factory=list)  # 근거 파일명들
+    #: 유사 질문(2026-11-30). 중복 FAQ 를 통합하면서 흡수한 FAQ 의 질문 표현을 남겨 매칭에 쓴다.
+    #: 답변은 이 항목(대표) 하나만 쓴다.
+    aliases: list[str] = field(default_factory=list)
+    aliases_normalized: list[str] = field(default_factory=list)
 
 
 class FaqStore:
@@ -32,6 +36,11 @@ class FaqStore:
         self._by_norm: dict[str, FaqEntry] = {}
         for e in self._entries:
             self._by_norm.setdefault(e.question_normalized, e)
+        # 유사 질문은 대표 질문보다 뒤에 등록해, 같은 문장이면 대표 질문 쪽이 우선한다.
+        for e in self._entries:
+            for a in e.aliases_normalized:
+                if a:
+                    self._by_norm.setdefault(a, e)
 
     def __len__(self) -> int:
         return len(self._entries)
@@ -50,7 +59,7 @@ class FaqStore:
         return self._by_norm.get(normalized_question)
 
     def normalized_choices(self) -> dict[str, FaqEntry]:
-        """정규화 질문 → entry 매핑(유사도 검색 후보)."""
+        """정규화 질문(유사 질문 포함) → entry 매핑(유사도 검색 후보). 한 entry 가 여러 키를 가질 수 있다."""
         return dict(self._by_norm)
 
 
