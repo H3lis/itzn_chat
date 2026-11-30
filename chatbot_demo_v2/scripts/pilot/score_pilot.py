@@ -54,6 +54,26 @@ def is_dup(cand: str, seen: list[str]) -> bool:
     return False
 
 
+#: 통합된 FAQ ID → 대표 ID (faq.json 의 aliases[].merged_from 에서 읽음). 데이터셋 라벨은 그대로 두고 채점 때만 대응시킨다.
+MERGED_IDS: dict[str, str] = {}
+
+
+def load_merged_ids(data_dir: Path) -> dict[str, str]:
+    p = data_dir / "faq.json"
+    if not p.is_file():
+        return {}
+    out = {}
+    for e in json.loads(p.read_text(encoding="utf-8")).get("entries", []):
+        for a in e.get("aliases") or []:
+            if a.get("merged_from"):
+                out[a["merged_from"]] = e["id"]
+    return out
+
+
+def _m(ids) -> list:
+    return [MERGED_IDS.get(x, x) for x in ids or []]
+
+
 def score_turn(t: dict) -> dict:
     exp = t.get("expected") or {}
     r = t.get("response") or {}
@@ -76,7 +96,7 @@ def score_turn(t: dict) -> dict:
             "security_refusal": route == "security_block",
             "abstain_notice": rtype == "answer",
         }.get(et)
-    targets = list(exp.get("target_faq_ids") or []) + list(exp.get("acceptable_faq_ids") or [])
+    targets = _m(exp.get("target_faq_ids")) + _m(exp.get("acceptable_faq_ids"))
     if targets and rtype == "answer" and route == "faq":
         fid = r.get("matched_faq_id")
         scn_node = (r.get("scenario") or {}).get("node_id")
@@ -92,7 +112,7 @@ def score_turn(t: dict) -> dict:
         sc["scenario_ok"] = (r.get("scenario") or {}).get("node_id") == exp["target_node_id"]
     cands = [c.get("faq_id") for c in ((r.get("clarify") or {}).get("candidates") or [])]
     if rtype == "clarify" or "clarify_candidate_ids" in exp:
-        req = exp.get("clarify_candidate_ids") or []
+        req = _m(exp.get("clarify_candidate_ids"))
         sc["clarify_candidates"] = cands
         if req:
             sc["clarify_required_ok"] = all(c in cands for c in req)
@@ -178,6 +198,9 @@ def main() -> int:
     ap.add_argument("--db", required=True, help="ON 서버 격리 data 디렉터리")
     args = ap.parse_args()
     data_dir = Path(args.db)
+    MERGED_IDS.update(load_merged_ids(data_dir))
+    if MERGED_IDS:
+        print(f"통합 FAQ ID 대응 {len(MERGED_IDS)}건 적용(라벨의 흡수 ID → 대표 ID)")
     on, off = load("on"), load("off")
     off_map = {(s["dataset"], s["session_id"]): s for s in off}
     scores = []
