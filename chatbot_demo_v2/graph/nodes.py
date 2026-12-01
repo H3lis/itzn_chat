@@ -72,6 +72,23 @@ def _resolve_without_clarify(match: dict, settings, why: str) -> tuple[str, str,
     return "rag3x", f"{why} → RAG", None
 
 
+def _similar_faq_buttons(matcher, norm: str, match: dict, settings, seen_fids: list[str]) -> list[dict]:
+    """되묻기를 끈 상태에서 RAG 로 답한 뒤 '비슷한 질문'으로 보여 줄 FAQ(원문, 최대 2개).
+
+    되묻기 후보와 같은 하한을 쓴다. 현재 질문과의 중복 검사는 하지 않는다 — 가장 비슷한 FAQ 일수록
+    빠지기 때문이다(2026-12-01 실측). 답했다가 미해결로 판정된 FAQ 와 이미 다룬 FAQ 만 제외한다.
+    """
+    skip = set(seen_fids or [])
+    if match.get("decision") in ("exact", "accept") and match.get("matched_id"):
+        skip.add(match["matched_id"])
+    return [c for c in _clarify_candidates(matcher, norm, match, settings)
+            if c.get("faq_id") and c["faq_id"] not in skip and (c.get("question") or "").strip()]
+
+
+_FOLLOWUP_BLOCK_RE = re.compile(
+    r"\s*<followup>.*?</followup>|\s*<followup_options>.*?</followup_options>", re.DOTALL | re.IGNORECASE)
+
+
 _CIRCLED_NUMS = "①②③④⑤⑥⑦⑧⑨"
 _CLARIFY_TAIL = "아래 선택지를 눌러주시거나, 구체적인 증상을 채팅창에 편하게 말씀해 주시면 바로 안내해 드리겠습니다."
 _CLARIFY_DEFAULT_LEAD = "정확한 안내를 위해 확인 부탁드립니다."
@@ -947,10 +964,21 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         # user_input 은 정규화 과정에서 '네,' 가 빠질 수 있으므로 마지막 사용자 메시지 원문으로 판별한다.
         humans = [m for m in (state.get("messages") or []) if isinstance(m, HumanMessage)]
         last_human_raw = (getattr(humans[-1], "content", "") or "").strip() if humans else ""
-        if route == "clarify" and _extract_explicit_followup_query(
-                last_human_raw or state.get("user_input") or "") is not None:
+        is_followup_click = _extract_explicit_followup_query(
+            last_human_raw or state.get("user_input") or "") is not None
+        if route == "clarify" and is_followup_click:
             route, reason, override_match = _resolve_without_clarify(
                 match, settings, "후속 버튼 클릭 문장 → 되묻기 생략")
+        elif (route == "rag3x" and not settings.clarify_enabled and not was_pending_clarify
+              and match.get("decision") == "reject_ambiguous"):
+            # 되묻기를 꺼도 1위가 확실하면 FAQ 로 답한다(후속 버튼 클릭 또는 2위가 하한 미만). 나머지는 RAG.
+            if is_followup_click:
+                route, reason, override_match = _resolve_without_clarify(
+                    match, settings, "후속 버튼 클릭 문장(되묻기 OFF)")
+            elif len(_clarify_candidates(_get_matcher(), state.get("normalized_question") or "",
+                                         match, settings)) == 1:
+                route, reason, override_match = _resolve_without_clarify(
+                    match, settings, "2위 후보가 하한 미만(되묻기 OFF)")
 
         candidates: list[dict] = []
         if route == "clarify":
@@ -1823,7 +1851,35 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         is_simple_fact = _is_simple_factual_turn(q_for_fact, base_for_fact)
 
         norm_q = state.get("normalized_question") or state.get("raw_question") or ""
-        if norm_q and route in ("rag3x", "web_search", "faq") and not has_composed_followup and not is_simple_fact:
+
+        # 되묻기 OFF + RAG 답변: 가장 비슷한 FAQ 를 원문 버튼으로 먼저 보여 준다(LLM 추천보다 우선, 합쳐서 최대 2개).
+        similar: list[dict] = []
+        if route == "rag3x" and not settings.clarify_enabled and not is_simple_fact:
+            similar = _similar_faq_buttons(
+                _get_matcher(), norm_q, dict(state.get("scenario_match") or {}), settings, seen_fids)[:2]
+        if similar:
+            llm_opts: list[str] = []
+            for opt_m in re.finditer(
+                r"<followup_options>(.*?)</followup_options>", ans_for_dedup, flags=re.DOTALL | re.IGNORECASE
+            ):
+                llm_opts += [b for b in map(_format_followup_option_btn, opt_m.group(1).splitlines()) if b]
+            if has_composed_followup:
+                out["final_answer"] = _FOLLOWUP_BLOCK_RE.sub("", ans_for_dedup).strip()
+            buttons = [dict(c) for c in similar]
+            for opt in llm_opts:
+                if len(buttons) >= 2:
+                    break
+                if not _is_duplicate_topic(opt, [b["question"] for b in buttons]):
+                    buttons.append({"faq_id": None, "question": opt, "score": None})
+            shown = {b["question"] for b in buttons}
+            # 보여 주지 않은 LLM 추천은 '이미 추천함'에서 뺀다.
+            seen_qs = [q for q in seen_qs if q in shown or q not in llm_opts]
+            for c in similar:
+                seen_fids.append(c["faq_id"])
+                if c["question"] not in seen_qs:
+                    seen_qs.append(c["question"])
+            out["clarify"] = {"candidates": buttons}
+        elif norm_q and route in ("rag3x", "web_search", "faq") and not has_composed_followup and not is_simple_fact:
             try:
                 curr_matcher = _get_matcher()
                 if curr_matcher:
