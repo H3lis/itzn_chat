@@ -6,6 +6,11 @@ from pathlib import Path
 
 import pytest
 
+# 다른 모듈보다 먼저: 실제 DB·.env·색인 대신 임시 폴더를 쓰게 한다.
+from chatbot_demo_v2.tests import _isolation
+
+_isolation.install()
+
 from chatbot_demo_v2.config.settings import load_settings
 from chatbot_demo_v2.app.dependencies import build_context
 from chatbot_demo_v2.rag.adapter_util import FakeRagAdapter
@@ -87,3 +92,21 @@ def faq(ctx):
 @pytest.fixture
 def tree(ctx):
     return ctx.tree
+
+
+_isolation_report: list[str] = []
+
+
+def pytest_sessionfinish(session, exitstatus):
+    _isolation_report.extend(_isolation.finish())
+    if _isolation_report and session.exitstatus == 0:
+        session.exitstatus = 1
+
+
+def pytest_terminal_summary(terminalreporter):
+    if _isolation_report:
+        terminalreporter.section("실제 데이터 격리 위반", sep="=", red=True)
+        for line in sorted(set(_isolation_report)):
+            terminalreporter.write_line(line)
+    else:
+        terminalreporter.write_line("실제 데이터 격리: 위반 0건")
