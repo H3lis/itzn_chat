@@ -72,44 +72,113 @@ def _resolve_without_clarify(match: dict, settings, why: str) -> tuple[str, str,
     return "rag3x", f"{why} → RAG", None
 
 
-def _build_default_clarify_message(question: str, candidates: list[dict]) -> str:
-    """LLM 미응답/오프라인 시 사용할 대화형 의도 확인(되묻기) 기본 멘트."""
-    q_clean = (question or "문의하신 내용").strip()
-    if len(candidates) >= 2:
-        c1 = (candidates[0].get("question") or "").strip()
-        c2 = (candidates[1].get("question") or "").strip()
+_CIRCLED_NUMS = "①②③④⑤⑥⑦⑧⑨"
+_CLARIFY_TAIL = "아래 선택지를 눌러주시거나, 구체적인 증상을 채팅창에 편하게 말씀해 주시면 바로 안내해 드리겠습니다."
+_CLARIFY_DEFAULT_LEAD = "정확한 안내를 위해 확인 부탁드립니다."
+
+
+def _circled(idx: int) -> str:
+    return _CIRCLED_NUMS[idx] if idx < len(_CIRCLED_NUMS) else f"{idx + 1}."
+
+
+def _build_clarify_message(candidates: list[dict], lead: str | None = None) -> str:
+    """되묻기 문구. 선택지(번호·내용)는 항상 실제 후보 질문 원문으로만 만든다.
+
+    2026-12-01: LLM 이 문구 전체를 쓰면 후보에 없는 선택지를 만들어 버튼 번호와 어긋났다.
+    LLM 은 첫 공감 문장(lead)만 맡는다.
+    """
+    questions = [(c.get("question") or "").strip() for c in candidates]
+    if not questions:
+        return "정확한 해결 방법을 안내해 드릴 수 있도록 현재 겪고 계신 증상이나 상황을 조금 더 구체적으로 말씀해 주시겠어요?"
+    if len(questions) == 1:
         return (
-            f"말씀하신 **\"{q_clean}\"**와 관련하여 정확한 안내를 위해 확인 부탁드립니다. "
-            f"혹시 찾으시는 내용이 **① {c1}**에 대한 것인가요, 아니면 **② {c2}**와 같은 상황이신가요? "
-            f"아래 선택지를 눌러주시거나, 구체적인 증상을 채팅창에 편하게 말씀해 주시면 바로 안내해 드리겠습니다."
-        )
-    if len(candidates) == 1:
-        c1 = (candidates[0].get("question") or "").strip()
-        return (
-            f"문의하신 내용이 혹시 **\"{c1}\"**에 관한 것이 맞으신가요? "
+            f"문의하신 내용이 혹시 **\"{questions[0]}\"**에 관한 것이 맞으신가요? "
             f"맞다면 아래 항목을 선택해 주시고, 다른 상황이라면 구체적인 증상을 편하게 입력해 주세요."
         )
-    return "정확한 해결 방법을 안내해 드릴 수 있도록 현재 겪고 계신 증상이나 상황을 조금 더 구체적으로 말씀해 주시겠어요?"
+    listed = ", ".join(f"**{_circled(i)} {q}**" for i, q in enumerate(questions))
+    return f"{lead or _CLARIFY_DEFAULT_LEAD} 혹시 {listed} 중 어떤 내용에 가까우신가요? {_CLARIFY_TAIL}"
 
 
-_ORDINAL_FIRST_RE = re.compile(
-    r"^(1\s*번?(째|이요|이야|입니다|맞아요|맞음|할래요|선택)?|첫\s*번째(\s*거|\s*항목|\s*맞아요|\s*이요)?|앞\s*에\s*거|전자(요|입니다)?)$"
+def _build_clarify_reprompt_message(candidates: list[dict]) -> str:
+    """없는 번호를 고른 사용자에게 실제 후보를 다시 보여 준다."""
+    questions = [(c.get("question") or "").strip() for c in candidates]
+    if len(questions) == 1:
+        return (
+            f"지금 안내해 드릴 수 있는 항목은 **\"{questions[0]}\"** 1개예요. "
+            f"맞으면 아래 항목을 눌러 주시고, 아니라면 증상을 조금 더 적어 주세요."
+        )
+    listed = ", ".join(f"**{_circled(i)} {q}**" for i, q in enumerate(questions))
+    return (
+        f"지금 안내해 드릴 수 있는 항목은 {len(questions)}개예요. {listed} 중에서 골라 주세요. "
+        f"해당하는 항목이 없다면 증상을 조금 더 적어 주세요."
+    )
+
+
+# 공감 문장에 선택지·질문·하지 않은 행동('확인했습니다' 등)이 섞이면 쓰지 않는다.
+_CLARIFY_LEAD_BAD_RE = re.compile(
+    r"[①②③④⑤⑥⑦⑧⑨?？\n]|\d|아니면|혹은|또는|확인|점검|조치|처리|접수|조회|해결|보내\s*주신|받았"
 )
-_ORDINAL_SECOND_RE = re.compile(
-    r"^(2\s*번?(째|이요|이야|입니다|맞아요|맞음|할래요|선택)?|두\s*번째(\s*거|\s*항목|\s*맞아요|\s*이요)?|뒤\s*에\s*거|후자(요|입니다)?)$"
-)
+
+
+def _clean_clarify_lead(raw: str | None) -> str | None:
+    """LLM 공감 문장 검사. 짧은 한 문장만 통과시키고 나머지는 기본 문구로 대신한다."""
+    lead = (raw or "").strip().strip('"').replace("**", "").strip()
+    if not lead or len(lead) > 70 or _CLARIFY_LEAD_BAD_RE.search(lead):
+        return None
+    if len(re.findall(r"[.!]", lead)) > 1 or not re.search(r"[요다][.!]?$", lead):
+        return None
+    return lead if lead[-1] in ".!" else lead + "."
+
+
+_ORDINAL_SUFFIX = r"(?:째|요|이요|이야|입니다|맞아요|맞음|할래요|선택)"
+_ORDINAL_NUM_RE = re.compile(rf"^([1-9])\s*번?{_ORDINAL_SUFFIX}?$")
+_ORDINAL_WORD_RE = re.compile(r"^(첫|두|세|네|다섯)\s*번째(?:\s*거|\s*항목|\s*맞아요|\s*이요)?$")
+_ORDINAL_WORDS = {"첫": 1, "두": 2, "세": 3, "네": 4, "다섯": 5}
+_ORDINAL_FRONT_RE = re.compile(r"^(앞\s*에\s*거|전자(요|입니다)?)$")
+_ORDINAL_BACK_RE = re.compile(r"^(뒤\s*에\s*거|후자(요|입니다)?)$")
+_CLARIFY_YES_RE = re.compile(r"^(네|예|응|넵|맞아요|맞습니다|맞음)(\s*,?\s*(맞아요|맞습니다|그거예요|그거요))?$")
+_CLARIFY_NO_RE = re.compile(r"^(아니요|아니오|아뇨|아니|아니에요|아닙니다)(\s*,?\s*(아니에요|아닙니다|달라요))?$")
+
+
+def _clarify_reply_text(text: str | None) -> str:
+    return re.sub(r"[.!?\s]+$", "", (text or "").strip())
+
+
+def _parse_ordinal_reply(text: str | None) -> int | None:
+    """'2번이요', '두 번째 거' 같은 번호 응답을 1부터 세는 번호로 바꾼다. 번호 응답이 아니면 None."""
+    cleaned = _clarify_reply_text(text)
+    m = _ORDINAL_NUM_RE.match(cleaned)
+    if m:
+        return int(m.group(1))
+    m = _ORDINAL_WORD_RE.match(cleaned)
+    if m:
+        return _ORDINAL_WORDS[m.group(1)]
+    if _ORDINAL_FRONT_RE.match(cleaned):
+        return 1
+    if _ORDINAL_BACK_RE.match(cleaned):
+        return 2
+    return None
 
 
 def _match_ordinal_clarify_reply(user_q: str, candidates: list[dict]) -> dict | None:
-    """사용자가 되묻기 직후 버튼 대신 '1번이요', '두 번째 거요' 등 텍스트로 답한 경우 즉시 후보 매칭."""
+    """사용자가 되묻기 직후 버튼 대신 '1번이요', '두 번째 거요' 등 텍스트로 답한 경우 즉시 후보 매칭.
+
+    후보가 1개면 '…에 관한 것이 맞으신가요?'라고 물으므로 '네'도 선택으로 본다.
+    """
     if not user_q or not candidates:
         return None
-    cleaned = re.sub(r"[.!?\s]+$", "", user_q.strip())
-    if _ORDINAL_FIRST_RE.match(cleaned) and len(candidates) >= 1:
+    n = _parse_ordinal_reply(user_q)
+    if n is not None:
+        return candidates[n - 1] if n <= len(candidates) else None
+    if len(candidates) == 1 and _CLARIFY_YES_RE.match(_clarify_reply_text(user_q)):
         return candidates[0]
-    if _ORDINAL_SECOND_RE.match(cleaned) and len(candidates) >= 2:
-        return candidates[1]
     return None
+
+
+def _is_missing_ordinal(user_q: str, candidates: list[dict]) -> bool:
+    """되묻기 직후 후보에 없는 번호로 답했는지."""
+    n = _parse_ordinal_reply(user_q) if candidates else None
+    return n is not None and n > len(candidates)
 
 
 _EXPLICIT_FOLLOWUP_BTN_RE = re.compile(
@@ -704,6 +773,25 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                     ),
                 }
 
+        # 없는 번호("2번이요"인데 후보 1개) → 재작성·검색 없이 route_decider 에서 후보를 다시 보여 준다.
+        # '아니요'만 답한 경우 → 원래 질문으로 되돌려 매뉴얼 검색(연속 되묻기 방지 규칙)으로 보낸다.
+        # 두 경우 모두 이후 검색에 쓸 질문은 번호/부정 응답이 아니라 되묻기를 부른 원래 질문이다.
+        if pending_cands:
+            missing = _is_missing_ordinal(user_q, pending_cands)
+            if missing or _CLARIFY_NO_RE.match(_clarify_reply_text(user_q)):
+                origin = (state.get("pending_clarify_question") or "").strip()
+                if missing or origin:
+                    base_q = origin or user_q
+                    return {
+                        "standalone_question": base_q,
+                        "normalized_question": normalize_text(base_q),
+                        "contextualized": bool(origin),
+                        "trace": _trace(
+                            state, "contextualize_query",
+                            "없는 번호 선택 → 후보 재안내" if missing else "되묻기 부정 응답 → 원래 질문으로 검색",
+                        ),
+                    }
+
         has_prior_context = len(humans) >= 2 or bool(pending_cands) or bool(last_scen_path)
         if not settings.contextualize_enabled or not has_prior_context:
             return {"standalone_question": user_q, "contextualized": False}
@@ -795,6 +883,9 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                 "trace": _trace(state, "scenario_matcher", f"사전 매칭 결과 재사용({existing_match['decision']})"),
             }
 
+        if _is_missing_ordinal(state.get("user_input") or "", list(state.get("pending_clarify_candidates") or [])):
+            return {"trace": _trace(state, "scenario_matcher", "없는 번호 선택 → 매칭 생략")}
+
         norm = state.get("normalized_question") or ""
         mr = _get_matcher().match(norm)
         _node_meta(
@@ -823,7 +914,21 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
 
     # ---------- 5. route_decider ----------
     def route_decider(state: ChatState) -> dict:
-        was_pending_clarify = bool(state.get("pending_clarify_candidates"))
+        prev_cands = list(state.get("pending_clarify_candidates") or [])
+        was_pending_clarify = bool(prev_cands)
+        if state.get("input_type") == "text" and _is_missing_ordinal(state.get("user_input") or "", prev_cands):
+            reason = f"없는 번호 선택(후보 {len(prev_cands)}개) → 후보 재안내"
+            msg = _build_clarify_reprompt_message(prev_cands)
+            _node_meta({"route": "clarify", "route_reason": reason}, tags=["route:clarify"])
+            return {
+                "route": "clarify",
+                "route_reason": reason,
+                "clarify_candidates": prev_cands,
+                "clarify_message": msg,
+                "pending_clarify_candidates": prev_cands,
+                "messages": [AIMessage(content=msg)],
+                "trace": _trace(state, "route_decider", f"route=clarify ({reason})"),
+            }
         route, reason = decide_route(
             state,
             clarify_enabled=settings.clarify_enabled,
@@ -871,19 +976,16 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
 
         if route == "clarify":
             user_q = (state.get("standalone_question") or state.get("user_input") or "").strip()
-            clarify_msg = None
+            lead = None
 
-            if ctx.llm is not None and ctx.prompts is not None and candidates:
+            # 선택지는 코드가 후보 원문으로 만든다. 후보가 1개면 LLM 을 부르지 않는다.
+            if ctx.llm is not None and ctx.prompts is not None and len(candidates) >= 2:
                 _progress("clarify", "정확한 안내를 위해 질문 의도를 확인하고 있어요…")
                 history_text = _format_history((state.get("messages") or [])[:-1], limit_chars=800) or "(첫 질문)"
-                cands_text = "\n".join(
-                    f"{idx + 1}. {c.get('question', '')}" for idx, c in enumerate(candidates)
-                )
                 prompt = ctx.prompts.render_optional(
                     "supervisor_clarify",
                     question=user_q,
                     history=history_text,
-                    candidates_text=cands_text,
                 )
                 if prompt:
                     model_to_use = (
@@ -895,11 +997,9 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                         raw_out = ctx.llm.chat(prompt, model=model_to_use) if model_to_use else ctx.llm.chat(prompt)
                     except TypeError:
                         raw_out = ctx.llm.chat(prompt)
-                    if raw_out and str(raw_out).strip():
-                        clarify_msg = str(raw_out).strip()
+                    lead = _clean_clarify_lead(raw_out)
 
-            if not clarify_msg:
-                clarify_msg = _build_default_clarify_message(user_q, candidates)
+            clarify_msg = _build_clarify_message(candidates, lead)
 
             return {
                 "route": route,
@@ -907,6 +1007,7 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                 "clarify_candidates": candidates,
                 "clarify_message": clarify_msg,
                 "pending_clarify_candidates": candidates,
+                "pending_clarify_question": user_q,
                 "messages": [AIMessage(content=clarify_msg)],
                 "trace": _trace(state, "route_decider", f"route={route} ({reason}) | 감독관 되묻기 생성"),
             }
@@ -934,9 +1035,7 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         if not candidates and curr_matcher:
             candidates = _clarify_candidates(curr_matcher, norm, state.get("scenario_match") or {}, settings)
         candidates = candidates or []
-        clarify_msg = state.get("clarify_message") or _build_default_clarify_message(
-            state.get("user_input") or "", candidates
-        )
+        clarify_msg = state.get("clarify_message") or _build_clarify_message(candidates)
 
         # 여기서 일시정지. resume 값이 choice 로 반환된다.
         resume = interrupt({

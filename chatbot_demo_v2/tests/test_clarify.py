@@ -93,21 +93,18 @@ def test_clarify_disabled_no_interrupt(tmp_path):
     assert out["route"] == "rag3x"                         # 바로 RAG
 
 
-def test_supervisor_llm_generates_conversational_clarify_message(settings):
-    """Phase 1: 감독관 LLM이 활성화된 경우 자연어 되묻기 메시지('~가 맞나요?')가 interrupt payload 및 대화 메모리에 포함됨."""
-    class SupervisorMockLlm:
+def test_supervisor_llm_only_writes_empathy_lead(settings):
+    """LLM 은 공감 문장만 쓰고, 선택지는 실제 후보 원문으로 만든다(2026-12-01)."""
+    class Llm:
         def chat(self, prompt: str, model=None):
-            if "감독관" in prompt:
-                return "선생님, 말씀하신 내용이 **① 첫 번째 후보**에 대한 것인가요, 아니면 **② 두 번째 후보**와 같은 상황이신가요?"
-            return None
+            return "와이파이 문제로 많이 불편하셨겠어요." if "감독관" in prompt else None
 
-    ctx = build_context(settings, rag_adapter=FakeRagAdapter(), llm=SupervisorMockLlm())
-    _force_ambiguous(ctx)
+    ctx = build_context(settings, rag_adapter=FakeRagAdapter(), llm=Llm())
+    e0, e1 = _force_ambiguous(ctx)
     out = ctx.graph.invoke(_text("와이파이가 이상해요", "c5", "tc5"), _cfg("tc5"))
-    assert "__interrupt__" in out
-    payload = out["__interrupt__"][0].value
-    assert "말씀하신 내용이" in payload["message"]
-    assert "첫 번째 후보" in payload["message"]
+    msg = out["__interrupt__"][0].value["message"]
+    assert msg.startswith("와이파이 문제로 많이 불편하셨겠어요.")
+    assert f"① {e0.question}" in msg and f"② {e1.question}" in msg
 
 
 def test_clarify_followed_by_free_text_ordinal_reply_resolves_faq(settings):
