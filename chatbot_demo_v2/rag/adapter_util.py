@@ -203,6 +203,12 @@ def normalize_rag_result(
         "verification": verification_out,
         "selected_pages": _strip_page_paths(raw.get("selected_pages") or []),
         "rollback_history": raw.get("rollback_history") or [],
+        # 근거 3등급 판정(primary/supporting/irrelevant). 합성 전 '근거 없음' 판단에 쓴다.
+        "evidence_grades": [
+            {"document_name": g.get("document_name"), "page_number": g.get("page_number"),
+             "grade": g.get("grade")}
+            for g in (raw.get("evidence_grades") or []) if isinstance(g, dict)
+        ],
         "metrics": {
             "total_model_calls": metrics.get("total_model_calls"),
             "text_answer_calls": metrics.get("text_answer_calls"),

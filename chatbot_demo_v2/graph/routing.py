@@ -129,6 +129,17 @@ def evaluate_rag_result(state: ChatState, *, web_enabled: bool, web_scope: str) 
 
     has_answer = bool(final_answer) and answer_path not in ("none", None)
 
+    # 2026-12-01: 엔진 초안이 '확인할 수 없음'이고 질문에 직접 답하는 근거(primary)가 하나도 없으면
+    # 답이 없는 것으로 본다. 그대로 두면 합성 단계가 관련 없는 근거로 새 답을 만든다
+    # (예: "새로운 AP를 설치하고 싶어" → 장애조치표의 'AP 교체' 문장으로 답함).
+    # 등급 정보가 없으면(구 어댑터·테스트) 기존 동작을 유지한다. 일부만 확인 못 한 답변은
+    # primary 근거가 있어 여기에 걸리지 않는다(예: DR 요금 3개 중 2개 정답).
+    grades = rag.get("evidence_grades") or []
+    no_primary = bool(grades) and not any(g.get("grade") == "primary" for g in grades)
+    if has_answer and abstained and no_primary:
+        has_answer = False
+        confidence = "abstain"
+
     if has_answer:
         low_conf = confidence in ("abstain", "low", "unknown") or abstained
         if low_conf:
