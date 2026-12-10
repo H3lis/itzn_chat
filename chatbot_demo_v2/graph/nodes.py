@@ -975,10 +975,20 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
             if is_followup_click:
                 route, reason, override_match = _resolve_without_clarify(
                     match, settings, "후속 버튼 클릭 문장(되묻기 OFF)")
-            elif len(_clarify_candidates(_get_matcher(), state.get("normalized_question") or "",
-                                         match, settings)) == 1:
-                route, reason, override_match = _resolve_without_clarify(
-                    match, settings, "2위 후보가 하한 미만(되묻기 OFF)")
+            else:
+                top2 = _clarify_candidates(_get_matcher(), state.get("normalized_question") or "",
+                                           match, settings)[:2]
+                curr_faq = _get_faq()
+                umbrella = curr_faq is not None and any(
+                    getattr(curr_faq.get(c.get("faq_id")), "followup_ids", None) for c in top2)
+                if len(top2) == 1:
+                    route, reason, override_match = _resolve_without_clarify(
+                        match, settings, "2위 후보가 하한 미만(되묻기 OFF)")
+                elif umbrella:
+                    # 2026-12-10: '로그인이 안 돼요' 같은 포괄 FAQ(고정 후속 버튼이 있는 FAQ)는 구체적인 FAQ 와
+                    # 경합해도 애매한 것이 아니다. 1위로 답한다(포괄이 1위면 시스템별 버튼이 함께 나간다).
+                    route, reason, override_match = _resolve_without_clarify(
+                        match, settings, "포괄 FAQ 와 경합 → 1위 FAQ 채택(되묻기 OFF)")
 
         candidates: list[dict] = []
         if route == "clarify":
@@ -1857,6 +1867,16 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         if route == "rag3x" and not settings.clarify_enabled and not is_simple_fact:
             similar = _similar_faq_buttons(
                 _get_matcher(), norm_q, dict(state.get("scenario_match") or {}), settings, seen_fids)[:2]
+        elif route == "faq":
+            # FAQ 에 지정된 고정 후속 버튼(followup_ids). 되묻기 설정과 무관하게 항상 쓴다.
+            curr_faq = _get_faq()
+            mid = (state.get("scenario_match") or {}).get("matched_id")
+            entry = curr_faq.get(mid) if (curr_faq and mid) else None
+            for fid in (getattr(entry, "followup_ids", None) or []):
+                nxt = curr_faq.get(fid)
+                if nxt is not None and fid not in seen_fids and fid != mid:
+                    similar.append({"faq_id": fid, "question": nxt.question, "score": None})
+            similar = similar[:2]
         if similar:
             llm_opts: list[str] = []
             for opt_m in re.finditer(

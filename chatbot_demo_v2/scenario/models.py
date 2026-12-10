@@ -24,6 +24,9 @@ class FaqEntry:
     #: 답변은 이 항목(대표) 하나만 쓴다.
     aliases: list[str] = field(default_factory=list)
     aliases_normalized: list[str] = field(default_factory=list)
+    #: 이 FAQ 로 답한 뒤 항상 보여 줄 후속 FAQ ID(최대 2개, 2026-12-10). 예: "로그인이 안 돼요" →
+    #: 시스템별 로그인 FAQ. LLM 이 만드는 후속 추천 대신 이 버튼을 쓴다.
+    followup_ids: list[str] = field(default_factory=list)
 
 
 class FaqStore:
