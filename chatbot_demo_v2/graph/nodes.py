@@ -75,25 +75,27 @@ def _resolve_without_clarify(match: dict, settings, why: str) -> tuple[str, str,
 def _similar_faq_buttons(matcher, norm: str, match: dict, settings, seen_fids: list[str]) -> list[dict]:
     """되묻기를 끈 상태에서 RAG 로 답한 뒤 '비슷한 질문'으로 보여 줄 FAQ(원문, 최대 2개).
 
-    되묻기 후보와 같은 하한을 쓴다. 현재 질문과의 중복 검사는 하지 않는다 — 가장 비슷한 FAQ 일수록
-    빠지기 때문이다(2026-12-01 실측). 답했다가 미해결로 판정된 FAQ 와 이미 다룬 FAQ 만 제외한다.
+    하한은 되묻기 하한과 ``similar_faq_min_score``(기본 0.5) 중 큰 값이다(2026-12-10). 재순위 점수는
+    관련 FAQ 0.6 이상, 무관 FAQ 0.1 미만으로 갈리고, 예외가 0.33~0.44 구간이었다("새로운 AP를 설치하고
+    싶어" → 'IP 새로 받기' 0.436, "AP 추가 설치 신청" → '인터넷 회선 추가 신청' 0.389).
+    현재 질문과의 중복 검사는 하지 않는다 — 가장 비슷한 FAQ 일수록 빠지기 때문이다(2026-12-01 실측).
+    답했다가 미해결로 판정된 FAQ 와 이미 다룬 FAQ 만 제외한다.
     """
     skip = set(seen_fids or [])
     if match.get("decision") in ("exact", "accept") and match.get("matched_id"):
         skip.add(match["matched_id"])
+    floor = max(_clarify_floor(match, settings), float(getattr(settings, "similar_faq_min_score", 0.5) or 0.0))
     return [c for c in _clarify_candidates(matcher, norm, match, settings)
-            if c.get("faq_id") and c["faq_id"] not in skip and (c.get("question") or "").strip()]
+            if c.get("faq_id") and c["faq_id"] not in skip and (c.get("question") or "").strip()
+            and float(c.get("score") or 0.0) >= floor][:2]
 
 
 def _abstain_faq_buttons(matcher, norm: str, match: dict, settings, seen_fids: list[str]) -> list[dict]:
-    """보류 안내와 함께 보여 줄 FAQ(원문, 최대 2개). 비슷한 FAQ 버튼보다 높은 하한을 쓴다.
+    """보류 안내와 함께 보여 줄 FAQ(원문, 최대 2개). 비슷한 FAQ 버튼과 같은 하한을 쓴다.
 
-    답이 없을 때 무관한 버튼은 더 혼란스럽다(2026-12-10 실측: "새로운 AP를 설치하고 싶어"에
-    'IP 새로 받기' 0.436). 범위 밖 질문(급식·방송 앰프·날씨)은 후보 점수가 0.000 이라 버튼이 없다.
+    범위 밖 질문(급식·방송 앰프·날씨)은 후보 점수가 0.000 이라 버튼이 없다.
     """
-    floor = max(_clarify_floor(match, settings), float(getattr(settings, "abstain_faq_min_score", 0.5) or 0.0))
-    return [c for c in _similar_faq_buttons(matcher, norm, match, settings, seen_fids)
-            if float(c.get("score") or 0.0) >= floor][:2]
+    return _similar_faq_buttons(matcher, norm, match, settings, seen_fids)
 
 
 _FOLLOWUP_BLOCK_RE = re.compile(
@@ -258,7 +260,7 @@ def _normalize_topic_core(text: str) -> str:
         r"(에\s*대해서도\s*함께\s*안내해\s*드릴까요|에\s*대해\s*자세히\s*알려주세요|"
         r"에\s*대해서\s*알려주세요|에\s*대해\s*알려주세요|에\s*관해\s*알려주세요|"
         r"방법을\s*알려주세요|절차를\s*알려주세요|알려주세요|알려줘요|알려줘|"
-        r"어떻게\s*해야\s*하나요|어떻게\s*해야해|어떻게\s*되나요|무엇인가요|뭔가요)[.!?~\s]*$",
+        r"어떻게\s*해야\s*하나요|어떻게\s*해야해|어떻게\s*되나요|무엇인가요|뭔가요|뭐예요|뭐에요)[.!?~\s]*$",
         "",
         s,
     )
@@ -304,6 +306,60 @@ def _format_followup_option_btn(topic: str) -> str:
     if not t:
         return ""
     return f"네, {t}에 대해 알려주세요"
+
+
+# ---------- LLM 후속 추천 검사 (2026-12-10, 5단계) ----------
+# 파일럿에서 나온 불량 버튼: 프롬프트 틀 노출("[구체적인 기기/시스템명을 포함한 연관 주제]"),
+# 답변 문장 복사("…확인해 보세요에 대해 알려주세요", "AP관리 메뉴에 들어가주세요에 대해…"),
+# 의문형 꼬리("스쿨넷이 무엇인가요에 대해 알려주세요").
+_FOLLOWUP_TEMPLATE_RE = re.compile(r"구체적인|연관\s*주제|기기\s*/\s*시스템|시스템명|\.\.\.|…")
+_FOLLOWUP_QUESTION_RE = re.compile(r"(무엇인가요|뭔가요|뭐예요|뭐에요|인가요|하나요|되나요|있나요|나요)\??$")
+_FOLLOWUP_SENTENCE_END_RE = re.compile(
+    r"(니다|세요|어요|아요|해요|예요|에요|까요|좋겠\S*|하십시오|보시면|보시려면|보시겠\S*)$")
+_FOLLOWUP_MAX_CORE = 30
+
+
+def _clean_llm_followup(option: str) -> str:
+    """LLM 이 만든 후속 버튼 문구 하나를 검사한다. 쓸 수 없으면 ''.
+
+    명사구 주제는 '네, X에 대해 알려주세요'로, 사용자 질문 형태('X는 무엇인가요')는 질문 그대로 돌려준다.
+    """
+    btn = _format_followup_option_btn(option)
+    if not btn:
+        return ""
+    m = re.match(r"^네,\s*(.+?)\s*(?:에\s*대해(?:서)?\s*)?알려주세요$", btn)
+    core = (m.group(1) if m else re.sub(r"^네,\s*", "", btn)).strip()
+    if _FOLLOWUP_TEMPLATE_RE.search(core):
+        return ""
+    core = re.sub(r"[\[\]]", "", core).strip().rstrip(".!")
+    if len(core) < 2 or len(core) > _FOLLOWUP_MAX_CORE or any(vw in core for vw in _VAGUE_FOLLOWUP_WORDS):
+        return ""
+    if _FOLLOWUP_QUESTION_RE.search(core) and "드릴" not in core:
+        return core if core.endswith("?") else core + "?"
+    if _FOLLOWUP_SENTENCE_END_RE.search(core):
+        return ""
+    return f"네, {core}에 대해 알려주세요"
+
+
+def _llm_followup_options(answer: str) -> list[str]:
+    """답변의 <followup_options>(없으면 <followup> 안내 문장)에서 검사를 통과한 버튼 문구."""
+    blocks = re.findall(r"<followup_options>(.*?)</followup_options>", answer or "", flags=re.DOTALL | re.IGNORECASE)
+    lines = [ln for blk in blocks for ln in blk.splitlines() if ln.strip()]
+    if not lines:
+        fu = re.search(r"<followup>(.*?)</followup>", answer or "", flags=re.DOTALL | re.IGNORECASE)
+        lines = _extract_followup_options(fu.group(1), "") if fu else []
+    opts: list[str] = []
+    for line in lines:
+        b = _clean_llm_followup(line)
+        if b and not _is_duplicate_topic(b, opts):
+            opts.append(b)
+    return opts
+
+
+def _repeats_body(option: str, body: str) -> bool:
+    """버튼 주제가 이미 답변 본문에 그대로 나오는지(본문에서 설명한 것을 다시 권하지 않는다)."""
+    core = _normalize_topic_core(option)
+    return len(core) >= 4 and core in re.sub(r"[^가-힣a-zA-Z0-9]", "", body or "").lower()
 
 
 def _extract_followup_options(followup_text: str, raw_options_block: str) -> list[str]:
@@ -1366,6 +1422,38 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         }
 
     # ---------- 9.5 compose_answer (Phase 4, 근거 종합 답변 작성) ----------
+    def _related_faq_buttons(state: ChatState, seen_fids: list[str], seen_qs: list[str]) -> list[dict]:
+        """현재 질문과 연관된 다른 FAQ(최대 2개). FAQ 답변의 후속 버튼과 합성 프롬프트의 [연관 참고 항목]에 쓴다.
+
+        [기준 A] 단순 단어 1개 겹침(0.08~0.18)으로 인한 무관 추천을 막기 위해 0.22(fuzz 0.72) 이상만.
+        '같은 질문'이 아니라 '다음에 볼 만한 주제'라서 비슷한 FAQ 하한(0.5)보다 낮다 — 파일럿에서
+        관련 있는 다음 주제가 0.27~0.40 이었다(예: 증속 기준 → 회선 속도 종류 0.274).
+        """
+        norm_q = state.get("normalized_question") or state.get("raw_question") or ""
+        curr_matcher = _get_matcher()
+        if not norm_q or not curr_matcher:
+            return []
+        matched_id = (state.get("scenario_match") or {}).get("matched_id")
+        is_semantic = bool(getattr(curr_matcher, "_ready", False)
+                           or (state.get("scenario_match") or {}).get("scale") == "semantic")
+        min_rel_score = 0.22 if is_semantic else 0.72
+        try:
+            cands = curr_matcher.top_candidates(norm_q, k=8) or []
+        except Exception:  # noqa: BLE001
+            return []
+        out: list[dict] = []
+        for c in cands:
+            fid = c.get("faq_id")
+            q_text = (c.get("question") or "").strip()
+            if not fid or fid == matched_id or fid in seen_fids or float(c.get("score") or 0.0) < min_rel_score:
+                continue
+            if not q_text or _is_duplicate_topic(q_text, seen_qs + [b["question"] for b in out]):
+                continue
+            out.append({"faq_id": fid, "question": q_text, "score": c.get("score")})
+            if len(out) >= 2:
+                break
+        return out
+
     def _build_related_context(
         state: ChatState,
         route: str,
@@ -1374,43 +1462,18 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
     ) -> tuple[str, bool]:
         """[기준 A] 고신뢰 연관 FAQ 후보(semantic >= 0.22) 및 유효 RAG 보조 근거만 엄선해 조립한다."""
         items: list[str] = []
-        norm_q = state.get("normalized_question") or state.get("raw_question") or ""
-        matched_id = (state.get("scenario_match") or {}).get("matched_id")
-        curr_matcher = _get_matcher()
         curr_faq = _get_faq()
-        if norm_q and curr_matcher:
-            try:
-                is_semantic = bool(
-                    getattr(curr_matcher, "_ready", False)
-                    or (state.get("scenario_match") or {}).get("scale") == "semantic"
+        for c in _related_faq_buttons(state, seen_fids, seen_qs):
+            entry = curr_faq.get(c["faq_id"]) if curr_faq else None
+            ans_preview = ""
+            if entry and getattr(entry, "answer", ""):
+                raw_a = " ".join(entry.answer.split())
+                ans_preview = (
+                    f" (핵심내용: {raw_a[:120]}...)"
+                    if len(raw_a) > 120
+                    else f" (핵심내용: {raw_a})"
                 )
-                # [기준 A] 단순 단어 1개 겹침(0.08~0.18)으로 인한 무관 추천을 막기 위해 임계값을 0.22(fuzz 0.72)로 상향
-                min_rel_score = 0.22 if is_semantic else 0.72
-                cands = curr_matcher.top_candidates(norm_q, k=8)
-                for c in cands:
-                    fid = c.get("faq_id")
-                    if not fid or fid == matched_id or fid in seen_fids:
-                        continue
-                    score = float(c.get("score") or 0.0)
-                    if score < min_rel_score:
-                        continue
-                    q_text = (c.get("question") or "").strip()
-                    if not q_text or _is_duplicate_topic(q_text, seen_qs):
-                        continue
-                    entry = curr_faq.get(fid) if curr_faq else None
-                    ans_preview = ""
-                    if entry and getattr(entry, "answer", ""):
-                        raw_a = " ".join(entry.answer.split())
-                        ans_preview = (
-                            f" (핵심내용: {raw_a[:120]}...)"
-                            if len(raw_a) > 120
-                            else f" (핵심내용: {raw_a})"
-                        )
-                    items.append(f"- 연관 FAQ: {q_text}{ans_preview}")
-                    if len(items) >= 2:
-                        break
-            except Exception:
-                pass
+            items.append(f"- 연관 FAQ: {c['question']}{ans_preview}")
 
         if route == "rag3x":
             rag = state.get("rag_result") or {}
@@ -1848,113 +1911,72 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         timings["total_s"] = total
         out["timings"] = timings
 
-        # [기준 C] 두 번째 말풍선 내 중복 추천 일원화:
-        # 이미 compose_answer 에서 <followup> / <followup_options> 가 생성되었거나 단답형 질문(skip_followup)인 경우,
-        # 하단 clarify.candidates(비슷한 질문)를 중복 생성하지 않고 단일 포맷으로 통합한다.
+        # 후속 버튼 결정(2026-12-10, 5단계): 버튼은 여기 한 곳에서 정하고 clarify.candidates 로만 보낸다.
+        # 답변 본문의 <followup>/<followup_options> 는 지운다(화면은 서버가 준 버튼을 그대로 쓴다).
+        #   - 보류: 비슷한 FAQ(하한 0.5)만.
+        #   - FAQ: 지정 후속(followup_ids) → 없으면 연관 FAQ 원문. LLM 추천은 쓰지 않는다 — 프롬프트의
+        #     후보를 벗어나 답변 문장·프롬프트 틀을 버튼으로 만들었다(파일럿 8턴).
+        #   - RAG·웹: 비슷한 FAQ(되묻기 OFF, 하한 0.5) → 남는 자리에 검사를 통과한 LLM 추천.
+        #   - 단답형 사실 확인은 버튼 없음(FAQ 지정 후속은 예외).
         seen_fids, seen_qs = _collect_session_seen(state)
         ans_for_dedup = str(out.get("final_answer") or state.get("final_answer") or "")
         has_composed_followup = bool(
             re.search(r"<followup>|<followup_options>", ans_for_dedup, flags=re.IGNORECASE)
         )
-        for opt_m in re.finditer(
-            r"<followup_options>(.*?)</followup_options>", ans_for_dedup, flags=re.DOTALL | re.IGNORECASE
-        ):
-            for line in opt_m.group(1).splitlines():
-                fmt_l = _format_followup_option_btn(line)
-                if fmt_l and fmt_l not in seen_qs:
-                    seen_qs.append(fmt_l)
+        body = _FOLLOWUP_BLOCK_RE.sub("", ans_for_dedup).strip() if has_composed_followup else ans_for_dedup
+        # compose_answer 가 이번 턴 LLM 추천을 '본 질문'에 미리 넣어 둔다. 자기 자신과 비교하지 않도록 빼고,
+        # 실제로 보여 준 버튼만 아래에서 다시 넣는다.
+        this_turn = {b for blk in re.findall(r"<followup_options>(.*?)</followup_options>", ans_for_dedup,
+                                             flags=re.DOTALL | re.IGNORECASE)
+                     for b in map(_format_followup_option_btn, blk.splitlines()) if b}
+        seen_qs = [q for q in seen_qs if q not in this_turn]
+        if has_composed_followup:
+            out["final_answer"] = body
 
         q_for_fact = str(state.get("standalone_question") or state.get("user_input") or "")
         base_for_fact = str(
             state.get("original_answer")
             or (state.get("rag_result") or {}).get("final_answer")
-            or ans_for_dedup
+            or body
         )
         is_simple_fact = _is_simple_factual_turn(q_for_fact, base_for_fact)
 
         norm_q = state.get("normalized_question") or state.get("raw_question") or ""
-
-        # 되묻기 OFF + RAG 답변: 가장 비슷한 FAQ 를 원문 버튼으로 먼저 보여 준다(LLM 추천보다 우선, 합쳐서 최대 2개).
-        similar: list[dict] = []
+        match = dict(state.get("scenario_match") or {})
         abstained = out.get("confidence") == "abstain" and (out.get("source_meta") or {}).get("type") == "abstain"
+
+        buttons: list[dict] = []
         if abstained:
-            # 보류 안내(RAG·웹 모두 답 없음): 하한을 높인 FAQ 버튼만 보여 준다. 없으면 버튼 없이 끝낸다
-            # (아래 일반 추천 0.22 하한으로 넘어가지 않게 한다). 되묻기 설정과 무관.
-            abst = _abstain_faq_buttons(
-                _get_matcher(), norm_q, dict(state.get("scenario_match") or {}), settings, seen_fids)
-            for c in abst:
-                seen_fids.append(c["faq_id"])
-                if c["question"] not in seen_qs:
-                    seen_qs.append(c["question"])
-            if abst:
-                out["clarify"] = {"candidates": [dict(c) for c in abst]}
-        elif route == "rag3x" and not settings.clarify_enabled and not is_simple_fact:
-            similar = _similar_faq_buttons(
-                _get_matcher(), norm_q, dict(state.get("scenario_match") or {}), settings, seen_fids)[:2]
+            buttons = _abstain_faq_buttons(_get_matcher(), norm_q, match, settings, seen_fids)
         elif route == "faq":
-            # FAQ 에 지정된 고정 후속 버튼(followup_ids). 되묻기 설정과 무관하게 항상 쓴다.
             curr_faq = _get_faq()
-            mid = (state.get("scenario_match") or {}).get("matched_id")
+            mid = match.get("matched_id")
             entry = curr_faq.get(mid) if (curr_faq and mid) else None
             for fid in (getattr(entry, "followup_ids", None) or []):
                 nxt = curr_faq.get(fid)
                 if nxt is not None and fid not in seen_fids and fid != mid:
-                    similar.append({"faq_id": fid, "question": nxt.question, "score": None})
-            similar = similar[:2]
-        if similar:
-            llm_opts: list[str] = []
-            for opt_m in re.finditer(
-                r"<followup_options>(.*?)</followup_options>", ans_for_dedup, flags=re.DOTALL | re.IGNORECASE
-            ):
-                llm_opts += [b for b in map(_format_followup_option_btn, opt_m.group(1).splitlines()) if b]
-            if has_composed_followup:
-                out["final_answer"] = _FOLLOWUP_BLOCK_RE.sub("", ans_for_dedup).strip()
-            buttons = [dict(c) for c in similar]
-            for opt in llm_opts:
+                    buttons.append({"faq_id": fid, "question": nxt.question, "score": None})
+            if not buttons and not is_simple_fact:
+                buttons = _related_faq_buttons(state, seen_fids, seen_qs)
+        elif route in ("rag3x", "web_search") and not is_simple_fact:
+            if route == "rag3x" and not settings.clarify_enabled:
+                buttons = _similar_faq_buttons(_get_matcher(), norm_q, match, settings, seen_fids)
+            for opt in _llm_followup_options(ans_for_dedup):
                 if len(buttons) >= 2:
                     break
-                if not _is_duplicate_topic(opt, [b["question"] for b in buttons]):
-                    buttons.append({"faq_id": None, "question": opt, "score": None})
-            shown = {b["question"] for b in buttons}
-            # 보여 주지 않은 LLM 추천은 '이미 추천함'에서 뺀다.
-            seen_qs = [q for q in seen_qs if q in shown or q not in llm_opts]
-            for c in similar:
-                seen_fids.append(c["faq_id"])
-                if c["question"] not in seen_qs:
-                    seen_qs.append(c["question"])
+                if (_is_duplicate_topic(opt, seen_qs + [b["question"] for b in buttons])
+                        or _repeats_body(opt, body)):
+                    continue
+                buttons.append({"faq_id": None, "question": opt, "score": None})
+        buttons = [dict(b) for b in buttons[:2]]
+
+        for b in buttons:
+            if b.get("faq_id") and b["faq_id"] not in seen_fids:
+                seen_fids.append(b["faq_id"])
+            if b["question"] not in seen_qs:
+                seen_qs.append(b["question"])
+        if buttons:
             out["clarify"] = {"candidates": buttons}
-        elif (norm_q and not abstained and route in ("rag3x", "web_search", "faq")
-              and not has_composed_followup and not is_simple_fact):
-            try:
-                curr_matcher = _get_matcher()
-                if curr_matcher:
-                    is_semantic = bool(
-                        getattr(curr_matcher, "_ready", False)
-                        or (state.get("scenario_match") or {}).get("scale") == "semantic"
-                    )
-                    # [기준 A] 고신뢰 연관 질문(semantic >= 0.22, fuzz >= 0.72)만 최대 2개까지 선별
-                    min_cand_score = 0.22 if is_semantic else 0.72
-                    raw_cands = curr_matcher.top_candidates(norm_q, k=8)
-                    matched_id = (state.get("scenario_match") or {}).get("matched_id")
-                    valid_cands: list[dict] = []
-                    for c in raw_cands:
-                        fid = c.get("faq_id")
-                        q_txt = (c.get("question") or "").strip()
-                        if not fid or fid == matched_id or fid in seen_fids:
-                            continue
-                        if float(c.get("score") or 0.0) < min_cand_score:
-                            continue
-                        if not q_txt or _is_duplicate_topic(q_txt, seen_qs):
-                            continue
-                        valid_cands.append(c)
-                        seen_fids.append(fid)
-                        seen_qs.append(q_txt)
-                        if len(valid_cands) >= 2:
-                            break
-                    if valid_cands:
-                        out["clarify"] = {"candidates": valid_cands}
-            except Exception:
-                pass
 
         out["seen_faq_ids"] = seen_fids
         out["seen_questions"] = seen_qs
@@ -1973,7 +1995,20 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                 out["warnings"] = list(out.get("warnings") or []) + ["시스템 내부 정책에 따라 답변이 안전하게 조정되었습니다."]
 
         if ans_text:
-            out["messages"] = [AIMessage(content=str(ans_text))]
+            # 대화 기억에 보여 준 버튼을 번호와 함께 남긴다 — 다음 턴의 "2번이요"·"네" 해석(contextualize)용.
+            # 재작성 프롬프트는 번호 선택·긍정 대답일 때만 이 목록을 쓴다. 규칙 없이 넣었을 때 무관한
+            # 다음 질문까지 버튼 주제로 재작성됐고(파일럿 CL_DS3C 2턴), 빼면 "2번이요"를 못 풀었다(CL_DS3B 2턴).
+            mem = str(ans_text)
+            if buttons:
+                mem += "\n<buttons>\n" + "\n".join(
+                    f"{i}. {b['question']}" for i, b in enumerate(buttons, 1)) + "\n</buttons>"
+            llm_btns = [b["question"] for b in buttons if not b.get("faq_id")]
+            if llm_btns:
+                listed = ", ".join(re.sub(r"^네,\s*|\s*에 대해 알려주세요$", "", q) for q in llm_btns)
+                mem += (f"\n<followup>관련된 내용으로는 {listed}와 같은 내용이 있습니다. "
+                        "혹시 해당 내용에 대해서도 함께 안내해 드릴까요?</followup>"
+                        "\n<followup_options>\n" + "\n".join(llm_btns) + "\n</followup_options>")
+            out["messages"] = [AIMessage(content=mem)]
 
         out["trace"] = _trace(state, "final_formatter", f"route={route}, total={total:.3f}s")
 

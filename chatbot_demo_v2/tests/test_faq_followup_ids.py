@@ -75,13 +75,14 @@ def test_버튼을_누르면_해당_FAQ로_답한다(settings):
     assert out2["route"] == "faq" and out2["scenario_match"]["matched_id"] == "유무선통합관제:7"
 
 
-def test_고정_버튼이_없는_FAQ는_기존대로(settings):
+def test_고정_버튼이_없는_FAQ는_연관_FAQ_원문을_버튼으로(settings):
     ctx = _ctx(settings)
     faq = ctx.faq
     q = faq.get("유무선통합관제:3").question
     out = _say(ctx, q, "fu3")
     assert out["route"] == "faq"
-    assert "<followup_options>" in out["final_answer"]                # LLM 추천 유지
+    assert "<followup" not in out["final_answer"]                      # LLM 추천은 쓰지 않는다(2026-12-10)
+    assert all(c.get("faq_id") for c in (out.get("clarify") or {}).get("candidates") or [])
 
 
 @pytest.mark.parametrize("scores,expect", [

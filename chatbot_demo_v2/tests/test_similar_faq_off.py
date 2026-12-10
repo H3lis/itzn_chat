@@ -97,10 +97,11 @@ def test_FAQ_한개면_남은_자리는_LLM_추천으로_채운다(s35):
     assert _buttons(_say(ctx, "애매한 질문", "a3")) == [es[0].question, "네, 프린터 설정 순서에 대해 알려주세요"]
 
 
-def test_하한_미만이면_기존_추천을_그대로_쓴다(s35):
+def test_하한_미만이면_LLM_추천만_버튼으로_쓴다(s35):
     ctx, _, _ = _ctx(s35, [0.20, 0.10], decision="reject_low_score")
     out = _say(ctx, "무관한 질문", "a4")
-    assert "<followup_options>" in out["final_answer"] and not _buttons(out)
+    assert "<followup" not in out["final_answer"]
+    assert _buttons(out) == ["네, 프린터 설정 순서에 대해 알려주세요", "네, 케이블 교체 주기에 대해 알려주세요"]
 
 
 def test_이미_보여준_FAQ는_다음_턴에_다시_권하지_않는다(s35):

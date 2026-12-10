@@ -39,7 +39,7 @@ def _ctx(settings, scores, *, refusal=True):
     if not _SHARED:
         rag = FakeRagAdapter()
         s = replace(settings, clarify_enabled=False, grader_enabled=False, clarify_min_score=0.35,
-                    abstain_faq_min_score=0.5)
+                    similar_faq_min_score=0.5)
         _SHARED["v"] = (build_context(s, rag_adapter=rag, llm=_Llm()), rag)
     ctx, rag = _SHARED["v"]
     rag._result = {
@@ -97,10 +97,13 @@ def test_하한을_넘는_후보만_보인다(settings):
     assert _buttons(_say(ctx, "새 장비 신청 zzq", "ab4")) == [es[0].id]
 
 
-def test_답이_있으면_기존_비슷한_FAQ_하한을_쓴다(settings):
+def test_답이_있어도_하한_미만_FAQ는_버튼으로_쓰지_않는다(settings):
+    # 2026-12-10(5단계): RAG 답변 뒤 비슷한 FAQ 도 같은 하한(0.5)을 쓴다.
     ctx, es = _ctx(settings, [0.436, 0.40], refusal=False)
     out = _say(ctx, "AP 연결 방법 zzq", "ab5")
-    assert out["route"] == "rag3x" and _buttons(out) == [es[0].id, es[1].id]
+    assert out["route"] == "rag3x" and _buttons(out) == []
+    ctx, es = _ctx(settings, [0.62, 0.40], refusal=False)
+    assert _buttons(_say(ctx, "AP 연결 방법 zzq", "ab6")) == [es[0].id]
 
 
 def test_하한은_설정으로_바꿀_수_있고_되묻기_하한보다_낮아지지_않는다(settings):
@@ -110,10 +113,10 @@ def test_하한은_설정으로_바꿀_수_있고_되묻기_하한보다_낮아�
 
     m = {"decision": "reject_low_score", "scale": "semantic"}
     s = replace(settings, clarify_min_score=0.35)
-    assert [c["faq_id"] for c in _abstain_faq_buttons(_M(), "q", m, replace(s, abstain_faq_min_score=0.4), [])] == ["a"]
-    assert _abstain_faq_buttons(_M(), "q", m, replace(s, abstain_faq_min_score=0.5), []) == []
-    assert [c["faq_id"] for c in _abstain_faq_buttons(_M(), "q", m, replace(s, abstain_faq_min_score=0.1), [])] == ["a"]
-    assert _abstain_faq_buttons(_M(), "q", m, replace(s, abstain_faq_min_score=0.4), ["a"]) == []
+    assert [c["faq_id"] for c in _abstain_faq_buttons(_M(), "q", m, replace(s, similar_faq_min_score=0.4), [])] == ["a"]
+    assert _abstain_faq_buttons(_M(), "q", m, replace(s, similar_faq_min_score=0.5), []) == []
+    assert [c["faq_id"] for c in _abstain_faq_buttons(_M(), "q", m, replace(s, similar_faq_min_score=0.1), [])] == ["a"]
+    assert _abstain_faq_buttons(_M(), "q", m, replace(s, similar_faq_min_score=0.4), ["a"]) == []
 
 
 # ---------- 화면에 보이는 저신뢰 경고 ----------

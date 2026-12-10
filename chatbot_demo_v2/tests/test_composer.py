@@ -222,7 +222,11 @@ def test_contextualize_bypasses_when_faq_matched(tmp_path):
 
 
 def test_faq_composer_preserves_followup_tag_and_official_details(tmp_path):
-    """FAQ 합성 시 LLM이 <summary>와 <followup>을 출력하면 <details>에는 공식 모범답변 원문을 보존하고 3단 태그로 결합한다."""
+    """FAQ 합성 시 <details>에는 공식 모범답변 원문을 보존한다.
+
+    2026-12-10(5단계): FAQ 답변의 후속 버튼은 서버가 연관 FAQ 원문으로 만든다. LLM 이 <followup> 을 내도
+    본문에서 지운다(파일럿에서 답변 문장·프롬프트 틀이 버튼이 됐다).
+    """
     llm = ScriptedLlm(
         compose=(
             "<summary>스쿨넷은 3개 통신사가 지역별로 제공합니다.</summary>\n"
@@ -237,7 +241,8 @@ def test_faq_composer_preserves_followup_tag_and_official_details(tmp_path):
     assert r["composed"] is True
     assert "<summary>스쿨넷은 3개 통신사가 지역별로 제공합니다.</summary>" in r["final_answer"]
     assert f"<details>{e0.answer}</details>" in r["final_answer"]
-    assert "<followup>관련된 내용으로는 통신사별 담당자 연락처 확인 방법과 같은 내용이 있습니다." in r["final_answer"]
+    assert "<followup" not in r["final_answer"]
+    assert all(c.get("faq_id") for c in (r.get("clarify") or {}).get("candidates") or [])
 
 
 def test_rag_composer_followup_multi_turn_contextualize(tmp_path):
@@ -273,7 +278,11 @@ def test_rag_composer_followup_multi_turn_contextualize(tmp_path):
 
     # 1턴: RAG 답변 + <followup> 생성
     r1 = ctx.graph.invoke(_text("생소한 AP 신규 등록 질문 zzz", tid=tid), _cfg(tid))
-    assert "<followup>" in r1["final_answer"]
+    # 2026-12-10: 버튼은 clarify.candidates 로만 보내고 본문 태그는 지운다. 대화 기억에는 남긴다.
+    assert "<followup>" not in r1["final_answer"]
+    assert "네, 엑셀 업로드를 통한 다중 추가 방법에 대해 알려주세요" in [
+        c["question"] for c in r1["clarify"]["candidates"]]
+    assert "<followup>" in r1["messages"][-1].content
     assert any("[연관 참고 항목]" in p for p in prompts_seen)
 
     # 2턴: 사용자가 후속 제안에 긍정 응답 -> contextualize_query가 <followup> 맥락을 받아 독립 질문으로 재작성
@@ -310,14 +319,16 @@ def test_followup_splits_two_buttons_and_prevents_session_cycle(tmp_path):
 
     # 1턴: 2개의 개별 후속 질문 버튼이 생성되어야 함
     r1 = ctx.graph.invoke(_text("AP 신규 설치 방법 zzz", tid=tid), _cfg(tid))
-    assert "네, 무선 AP의 상태 확인 방법에 대해 알려주세요" in r1["final_answer"]
-    assert "네, SWIMS 연동 관련 조치 사항에 대해 알려주세요" in r1["final_answer"]
+    b1 = [c["question"] for c in r1["clarify"]["candidates"]]
+    assert "네, 무선 AP의 상태 확인 방법에 대해 알려주세요" in b1
+    assert "네, SWIMS 연동 관련 조치 사항에 대해 알려주세요" in b1
 
     # 2턴: 사용자가 2번째 버튼을 클릭했을 때 첫 번째 주제로 덮어써지지 않고 2번째 주제로 정확히 검색되며,
     # 이미 1턴에서 추천되었던 두 주제는 2턴 답변에서 다시 중복 추천되지 않고 제거되어야 함
     r2 = ctx.graph.invoke(_text("네, SWIMS 연동 관련 조치 사항에 대해 알려주세요", tid=tid), _cfg(tid))
     assert "SWIMS" in r2["standalone_question"]
     assert "<followup_options>" not in r2["final_answer"]
+    assert not set(b1) & {c["question"] for c in (r2.get("clarify") or {}).get("candidates") or []}
 
 
 def test_simple_factual_turn_skips_followup_and_unifies_clarify_candidates(tmp_path):
