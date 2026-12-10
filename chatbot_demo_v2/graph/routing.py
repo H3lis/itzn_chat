@@ -137,6 +137,13 @@ def is_full_refusal(answer: str | None) -> bool:
     return len(re.sub(r"[^가-힣A-Za-z0-9]", "", "".join(rest))) < 10
 
 
+# 2026-12-10: 채팅 화면에 그대로 보이므로 사용자 말투로 쓴다(이전 문구의 'RAG'는 내부 용어).
+LOW_CONF_WARNING = (
+    "이 답변은 내부 자료와 질문이 정확히 맞지 않을 수 있습니다. "
+    "정확한 조치는 담당 선생님이나 스쿨넷 서비스 지원센터(1899-0979)에 확인해 주세요."
+)
+
+
 def evaluate_rag_result(state: ChatState, *, web_enabled: bool, web_scope: str) -> tuple[str, str, list[str]]:
     """rag 결과가 답변 가능한지 판단하고 다음 route 결정.
 
@@ -170,10 +177,7 @@ def evaluate_rag_result(state: ChatState, *, web_enabled: bool, web_scope: str) 
     if has_answer:
         low_conf = confidence in ("abstain", "low", "unknown") or abstained
         if low_conf:
-            warnings.append(
-                "이 답변은 내부 자료(RAG)를 근거로 생성되었으나 신뢰도가 낮게 평가되었습니다. "
-                "정확한 조치는 담당 선생님이나 스쿨넷 지원센터(1899-0979) 확인을 권장합니다."
-            )
+            warnings.append(LOW_CONF_WARNING)
             return (
                 "rag3x",
                 f"RAG 답변 제시(저신뢰 confidence={confidence}, path={answer_path})",

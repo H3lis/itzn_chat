@@ -8,6 +8,7 @@ import {
   HelpCircle,
   ChevronRight,
   MessageSquare,
+  AlertTriangle,
 } from 'lucide-react';
 import { AnswerRenderer, extractFollowupData } from './AnswerRenderer';
 
@@ -55,11 +56,28 @@ export function BotMessage({
       .filter(Boolean);
   }, [followupOptions, similarCandidates]);
 
+  // 보류(답 없음)·보안 차단. confidence 로 판단하면 안 된다 — RAG 답변도 confidence 가
+  // 'abstain' 인 채로 나가며(파일럿 23건 중 5건), 바로 그 답변에 저신뢰 경고가 붙는다.
+  const isAbstain =
+    safeResp.route === 'abstain' ||
+    safeResp.route === 'security_block' ||
+    safeResp.source_meta?.type === 'abstain';
   const unifiedFollowupText =
     followupText ||
     (unifiedFollowupOptions.length > 0
-      ? '관련된 내용으로 아래 항목들도 함께 확인하실 수 있습니다. 혹시 해당 내용에 대해서도 안내해 드릴까요?'
+      ? isAbstain
+        ? '혹시 아래 질문 중에 찾으시는 내용이 있나요? 누르시면 바로 안내해 드립니다.'
+        : '관련된 내용으로 아래 항목들도 함께 확인하실 수 있습니다. 혹시 해당 내용에 대해서도 안내해 드릴까요?'
       : '');
+
+  // 주의 문구(저신뢰·웹 근거 등). 보류·차단 응답은 본문이 이미 안내하므로 표시하지 않는다.
+  const notices = useMemo(
+    () =>
+      isAbstain
+        ? []
+        : [...new Set((safeResp.warnings || []).map((w) => String(w || '').trim()).filter(Boolean))],
+    [isAbstain, safeResp.warnings]
+  );
 
   const hasFollowupBubble = Boolean(
     unifiedFollowupText || unifiedFollowupOptions.length > 0
@@ -106,6 +124,13 @@ export function BotMessage({
           faqEvidence={safeResp.faq_evidence}
           onOpenEvidence={onOpenEvidence}
         />
+
+        {notices.map((w, idx) => (
+          <div key={`notice_${idx}`} className="answer-notice" role="note">
+            <AlertTriangle size={14} />
+            <span>{w}</span>
+          </div>
+        ))}
 
         {/* 시나리오 진행 중일 때 하위 단계 선택 버튼 (말풍선 내부 인라인 표시) */}
         {scenarioStepOptions.length > 0 && onSelectOption && (

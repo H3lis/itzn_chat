@@ -19,7 +19,7 @@ from langgraph.types import Command, interrupt
 
 from ..scenario.matcher import normalize_text
 from ..scenario.tree import InvalidActionError
-from .routing import decide_route, evaluate_rag_result, parse_domain_verdict
+from .routing import LOW_CONF_WARNING, decide_route, evaluate_rag_result, parse_domain_verdict
 from .state import ChatState, new_turn_defaults
 
 logger = logging.getLogger("chatbot_demo_v2.graph.nodes")
@@ -83,6 +83,17 @@ def _similar_faq_buttons(matcher, norm: str, match: dict, settings, seen_fids: l
         skip.add(match["matched_id"])
     return [c for c in _clarify_candidates(matcher, norm, match, settings)
             if c.get("faq_id") and c["faq_id"] not in skip and (c.get("question") or "").strip()]
+
+
+def _abstain_faq_buttons(matcher, norm: str, match: dict, settings, seen_fids: list[str]) -> list[dict]:
+    """보류 안내와 함께 보여 줄 FAQ(원문, 최대 2개). 비슷한 FAQ 버튼보다 높은 하한을 쓴다.
+
+    답이 없을 때 무관한 버튼은 더 혼란스럽다(2026-12-10 실측: "새로운 AP를 설치하고 싶어"에
+    'IP 새로 받기' 0.436). 범위 밖 질문(급식·방송 앰프·날씨)은 후보 점수가 0.000 이라 버튼이 없다.
+    """
+    floor = max(_clarify_floor(match, settings), float(getattr(settings, "abstain_faq_min_score", 0.5) or 0.0))
+    return [c for c in _similar_faq_buttons(matcher, norm, match, settings, seen_fids)
+            if float(c.get("score") or 0.0) >= floor][:2]
 
 
 _FOLLOWUP_BLOCK_RE = re.compile(
@@ -1711,7 +1722,8 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                          "trace": _trace(state, "answer_grader", f"RAG 판정={verdict or 'unknown'}")}
             if verdict == "unresolved":
                 out["confidence"] = "low"
-                out["warnings"] = list(state.get("warnings") or []) + [
+                # 같은 뜻의 저신뢰 경고가 이미 있으면 이 경고로 바꾼다(화면에 두 번 보이지 않게).
+                out["warnings"] = [w for w in (state.get("warnings") or []) if w != LOW_CONF_WARNING] + [
                     "이 답변이 질문의 핵심을 충분히 다루지 못했을 수 있습니다. "
                     "질문을 더 구체적으로 다시 물어보시거나, 담당 선생님 또는 "
                     "스쿨넷 서비스 지원센터(1899-0979)로 문의해 주세요."
@@ -1864,7 +1876,19 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
 
         # 되묻기 OFF + RAG 답변: 가장 비슷한 FAQ 를 원문 버튼으로 먼저 보여 준다(LLM 추천보다 우선, 합쳐서 최대 2개).
         similar: list[dict] = []
-        if route == "rag3x" and not settings.clarify_enabled and not is_simple_fact:
+        abstained = out.get("confidence") == "abstain" and (out.get("source_meta") or {}).get("type") == "abstain"
+        if abstained:
+            # 보류 안내(RAG·웹 모두 답 없음): 하한을 높인 FAQ 버튼만 보여 준다. 없으면 버튼 없이 끝낸다
+            # (아래 일반 추천 0.22 하한으로 넘어가지 않게 한다). 되묻기 설정과 무관.
+            abst = _abstain_faq_buttons(
+                _get_matcher(), norm_q, dict(state.get("scenario_match") or {}), settings, seen_fids)
+            for c in abst:
+                seen_fids.append(c["faq_id"])
+                if c["question"] not in seen_qs:
+                    seen_qs.append(c["question"])
+            if abst:
+                out["clarify"] = {"candidates": [dict(c) for c in abst]}
+        elif route == "rag3x" and not settings.clarify_enabled and not is_simple_fact:
             similar = _similar_faq_buttons(
                 _get_matcher(), norm_q, dict(state.get("scenario_match") or {}), settings, seen_fids)[:2]
         elif route == "faq":
@@ -1899,7 +1923,8 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                 if c["question"] not in seen_qs:
                     seen_qs.append(c["question"])
             out["clarify"] = {"candidates": buttons}
-        elif norm_q and route in ("rag3x", "web_search", "faq") and not has_composed_followup and not is_simple_fact:
+        elif (norm_q and not abstained and route in ("rag3x", "web_search", "faq")
+              and not has_composed_followup and not is_simple_fact):
             try:
                 curr_matcher = _get_matcher()
                 if curr_matcher:

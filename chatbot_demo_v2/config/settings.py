@@ -160,6 +160,9 @@ class Settings:
     scenario_high_conf_margin: float = field(default=0.01)
     # 되묻기 후보 최대 개수(하한 미만 후보는 제외). UI 확인 전까지 2 유지.
     clarify_max_candidates: int = field(default=2)
+    # 보류 안내와 함께 보여 줄 FAQ 버튼의 하한(2026-12-10). 되묻기 하한(0.35)보다 높게 둔다 —
+    # "새로운 AP를 설치하고 싶어"에 무관한 'IP 새로 받기'(0.436)가 나왔다. 범위 밖 질문은 0.000.
+    abstain_faq_min_score: float = field(default=0.5)
 
     @property
     def faq_path(self) -> Path:
@@ -291,4 +294,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         scenario_high_conf_score=_get_float(env, "SCENARIO_HIGH_CONF_SCORE", 0.99),
         scenario_high_conf_margin=_get_float(env, "SCENARIO_HIGH_CONF_MARGIN", 0.01),
         clarify_max_candidates=_get_int(env, "CLARIFY_MAX_CANDIDATES", 2),
+        abstain_faq_min_score=_get_float(env, "ABSTAIN_FAQ_MIN_SCORE", 0.5),
     )
