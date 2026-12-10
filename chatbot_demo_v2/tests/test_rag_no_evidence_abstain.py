@@ -114,3 +114,25 @@ def test_그래프_근거없는_거절은_합성하지_않고_보류_안내(sett
 def test_그래프_primary가_있으면_기존대로_합성(settings):
     out, composed = _invoke(settings, _g("primary"))
     assert out["route"] == "rag3x" and composed == 1
+
+
+# ---------- 2026-12-09: 부분 답변을 거절로 오판하지 않는다 ----------
+from chatbot_demo_v2.graph.routing import is_full_refusal  # noqa: E402
+
+PARTIAL_SHORT = ("제공된 근거에 따르면, 무선 AP는 일반 스위치에 연결하여 사용할 수 있습니다. 다만, 일반 스위치에 "
+                 "연결하는 구체적인 방법(설정 등)에 대해서는 제공된 근거에서 확인할 수 없습니다.")
+
+
+@pytest.mark.parametrize("text,full", [
+    (REFUSAL, True), ("", True), (None, True), ("근거를 찾을 수 없습니다. 죄송합니다.", True),
+    ("제공된 근거에서 확인할 수 없습니다.\n\n제공해주신 문서에는 해당 표가 없으며 관련 정보도 확인할 수 없습니다.", True),
+    (PARTIAL_SHORT, False), (PARTIAL, False), ("AP는 PoE 스위치에 연결합니다.", False),
+])
+def test_초안_전체_거절_판정(text, full):
+    assert is_full_refusal(text) is full
+
+
+def test_짧은_부분_답변은_근거_primary가_없어도_합성한다():
+    state = _rag(PARTIAL_SHORT, _g("supporting", "supporting", "irrelevant"))
+    route, _, _ = evaluate_rag_result(state, web_enabled=False, web_scope="in_domain_unresolved")
+    assert route == "rag3x"

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "note": "근거 문서 정책(ragcore/rag3/doc_policy.py). 라벨별 가중치를 리랭크 점수에 곱한다. 질문이 triggers 에 맞으면 그 라벨은 1.0. 2026-12-09 사용자 지시로 0.5 시험 적용. DOC_POLICY_ENABLED=true 일 때만 동작(기본 꺼짐).",
+  "weights": {
+    "background": 0.5,
+    "provider": 0.5,
+    "admin": 0.5
+  },
+  "triggers": {
+    "background": "컨설팅|개선\\s*(안|방향|방안|계획)|현황\\s*분석|분석\\s*결과|구축\\s*사업|보고서",
+    "provider": "통신\\s*사업자|사업자\\s*(로|으로|가|용)",
+    "admin": "(최고|일반)?\\s*관리자|교육청\\s*(담당|관리)|운영\\s*담당자"
+  },
+  "documents": {
+    "WEISS-DE-001-(컨설팅)완료보고서-3.통합관제시스템-v0.82.pdf": {"kind": "background"},
+    "WEISS-DE-001-(컨설팅)완료보고서-4.이용관리시스템-v0.82.pdf": {"kind": "background"},
+    "WEISS-DS-001-현황분석서-v0.91.pdf": {"kind": "background"},
+    "통합관제(최고관리자)_20260702.pdf": {"audience": "admin"},
+    "이용관리_20260702.pdf": {
+      "pages": [
+        {"from": 1, "to": 34, "audience": "school"},
+        {"from": 35, "to": 64, "audience": "provider"},
+        {"from": 65, "to": 133, "audience": "admin"}
+      ]
+    }
+  }
+}

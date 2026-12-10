@@ -18,6 +18,7 @@ from .flat_index import get_flat_chunk_index
 from .index import HybridIndex, get_index
 from .models import Backend
 from .metadata_matcher import get_metadata_matcher
+from .doc_policy import load_policy, weight_for
 from .page_store import fetch_pages
 from .rerank import get_reranker
 
@@ -91,25 +92,32 @@ def _run_retrieval_reranked(question: str, config: Config, backend: Backend) -> 
     metrics.record_rerank()
 
     matcher = get_metadata_matcher(config)
+    # chatbot_demo_v2 2026-12-09: 근거 문서 정책(doc_policy.py) — 배경 문서·다른 사용자용 쪽의 점수를 낮춘다.
+    policy = load_policy()
     boosted_items = []
     for h in hits:
         c = cands[h.index]
         slug = c.metadata.get("doc_slug", "")
         boost_res = matcher.compute_boost(question, slug, h.score)
-        final_score = round(h.score + boost_res.boost_score, 4)
+        w, w_reason = weight_for(question, c.metadata.get("document_name", ""),
+                                 c.metadata.get("page_number"), policy)
+        final_score = round((h.score + boost_res.boost_score) * w, 4)
         boosted_items.append({
             "hit": h,
             "cand": c,
             "raw_score": round(h.score, 4),
+            "policy_raw": round(h.score * w, 4),     # 거절 기준(floor) 판정용 — 정책 가중치 반영
             "boost_score": round(boost_res.boost_score, 4),
             "boost_reason": boost_res.reason,
+            "policy_weight": w,
+            "policy_reason": w_reason,
             "final_score": final_score,
         })
 
     # 부스팅 적용 점수 기준 재정렬
     boosted_items.sort(key=lambda x: -x["final_score"])
     top_score = boosted_items[0]["final_score"] if boosted_items else float("-inf")
-    raw_top = boosted_items[0]["raw_score"] if boosted_items else float("-inf")
+    raw_top = boosted_items[0]["policy_raw"] if boosted_items else float("-inf")
 
     cand_dump = [
         {"chunk_id": it["cand"].metadata.get("chunk_id"),
@@ -119,6 +127,8 @@ def _run_retrieval_reranked(question: str, config: Config, backend: Backend) -> 
          "rerank_score": it["raw_score"],
          "metadata_boost": it["boost_score"],
          "boost_reason": it["boost_reason"],
+         "policy_weight": it["policy_weight"],
+         "policy_reason": it["policy_reason"],
          "final_score": it["final_score"]}
         for it in boosted_items[: config.retrieve_candidates]
     ]

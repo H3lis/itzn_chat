@@ -6,6 +6,8 @@ Phase 3~4 에서 clarify/grader 분기가 추가된다.
 
 from __future__ import annotations
 
+import re
+
 from .state import ChatState
 
 
@@ -110,6 +112,31 @@ def select_after_clarify(state: ChatState) -> str:
     return "scenario_answer" if state.get("route") == "faq" else "rag3x_answer"
 
 
+# 엔진 초안의 '확인할 수 없음' 문장 표지(rag3.verify._ABSTAIN_MARKERS 와 같게 유지).
+_REFUSAL_MARKERS = ("확인 불가", "확인할 수 없", "제공된 근거에서 확인", "찾을 수 없", "알 수 없")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?。])\s+|\n+")
+_LEAD_IN_RE = re.compile(r"^(제공된\s*근거에\s*따르면|근거에\s*따르면|다만|그리고|또한)[,\s]*")
+
+
+def is_full_refusal(answer: str | None) -> bool:
+    """초안 전체가 '확인할 수 없음'인가. 거절 문장을 빼고 남는 내용이 없을 때만 True.
+
+    rag3.verify.is_abstain 은 '짧고 거절 표지가 있으면' 거절로 보아,
+    "AP는 일반 스위치에 연결해 사용할 수 있습니다. 다만 구체적인 방법은 확인할 수 없습니다." 같은
+    부분 답변도 거절로 분류한다(2026-12-09 실측). 여기서는 문장 단위로 확인한다.
+    """
+    text = (answer or "").strip()
+    if not text:
+        return True
+    rest = []
+    for sent in _SENTENCE_SPLIT_RE.split(text):
+        sent = sent.strip()
+        if not sent or any(m in sent for m in _REFUSAL_MARKERS):
+            continue
+        rest.append(_LEAD_IN_RE.sub("", sent))
+    return len(re.sub(r"[^가-힣A-Za-z0-9]", "", "".join(rest))) < 10
+
+
 def evaluate_rag_result(state: ChatState, *, web_enabled: bool, web_scope: str) -> tuple[str, str, list[str]]:
     """rag 결과가 답변 가능한지 판단하고 다음 route 결정.
 
@@ -129,14 +156,14 @@ def evaluate_rag_result(state: ChatState, *, web_enabled: bool, web_scope: str) 
 
     has_answer = bool(final_answer) and answer_path not in ("none", None)
 
-    # 2026-12-01: 엔진 초안이 '확인할 수 없음'이고 질문에 직접 답하는 근거(primary)가 하나도 없으면
+    # 2026-12-01: 엔진 초안 전체가 '확인할 수 없음'이고 질문에 직접 답하는 근거(primary)가 하나도 없으면
     # 답이 없는 것으로 본다. 그대로 두면 합성 단계가 관련 없는 근거로 새 답을 만든다
     # (예: "새로운 AP를 설치하고 싶어" → 장애조치표의 'AP 교체' 문장으로 답함).
     # 등급 정보가 없으면(구 어댑터·테스트) 기존 동작을 유지한다. 일부만 확인 못 한 답변은
     # primary 근거가 있어 여기에 걸리지 않는다(예: DR 요금 3개 중 2개 정답).
     grades = rag.get("evidence_grades") or []
     no_primary = bool(grades) and not any(g.get("grade") == "primary" for g in grades)
-    if has_answer and abstained and no_primary:
+    if has_answer and abstained and no_primary and is_full_refusal(final_answer):
         has_answer = False
         confidence = "abstain"
 
