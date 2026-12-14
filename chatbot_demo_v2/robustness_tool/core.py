@@ -88,8 +88,13 @@ def levenshtein_distance(s1: str, s2: str) -> int:
 #   '와이파이는' → '무선랜는'(X) → '무선랜은', '랜썬 연결표가' → '선번장가'(X) → '선번장이'
 # ---------------------------------------------------------------------------
 # (받침 있을 때, 받침 없을 때)
-_PARTICLE_PAIRS = (("이", "가"), ("은", "는"), ("을", "를"), ("과", "와"), ("으로", "로"))
+_PARTICLE_PAIRS = (("이", "가"), ("은", "는"), ("을", "를"), ("과", "와"), ("으로", "로"),
+                   ("이에요", "예요"), ("이랑", "랑"), ("이나", "나"), ("이라", "라"), ("이고", "고"), ("이며", "며"))
 PARTICLES = tuple(p for pair in _PARTICLE_PAIRS for p in pair)
+# 복합 동의어 뒤에 붙어도 되는 말(받침과 무관). 이것 말고 다른 글자가 붙으면 어절 중간이므로 바꾸지 않는다.
+_PASS_TAILS = ("에서는", "에서도", "에서", "에게", "에는", "에도", "에", "의", "도", "만", "까지", "부터",
+               "들", "처럼", "보다", "하고", "인데", "인가요", "인지", "인가", "요")
+_WORD_CHAR = "가-힣ㄱ-ㅣA-Za-z0-9"
 # 영문 글자·숫자를 읽을 때 받침이 있는 것(엘·엠·엔·알 / 영·일·삼·육·칠·팔)
 _ASCII_BATCHIM = {"L": "ㄹ", "M": "ㅁ", "N": "ㄴ", "R": "ㄹ",
                   "0": "ㅇ", "1": "ㄹ", "3": "ㅁ", "6": "ㄱ", "7": "ㄹ", "8": "ㄹ"}
@@ -227,11 +232,14 @@ class SpokenRobustnessEngine:
         if not sorted_keys:
             self.compound_pattern = None
             return
-        # 바로 뒤에 붙은 조사(어절 끝)도 함께 잡아 받침에 맞게 고친다(3-4).
-        particles = "|".join(sorted(PARTICLES, key=len, reverse=True))
+        # 어절 경계에서만 바꾼다(2026-12-14). 앞에 글자가 붙어 있거나('중학교 인터넷' → '중학내망'),
+        # 뒤에 조사·서술격 말고 다른 글자가 이어지면('인터넷 선택' → 'UTP케이블택') 건너뛴다.
+        # 바로 뒤에 붙은 조사는 함께 잡아 받침에 맞게 고친다(3-4).
+        tails = "|".join(re.escape(x) for x in sorted(set(PARTICLES) | set(_PASS_TAILS), key=len, reverse=True))
         self.compound_pattern = re.compile(
-            "(?P<k>" + "|".join(re.escape(key) for key in sorted_keys) + ")"
-            + f"(?P<p>(?:{particles})(?![가-힣]))?")
+            f"(?<![{_WORD_CHAR}])"
+            + "(?P<k>" + "|".join(re.escape(key) for key in sorted_keys) + ")"
+            + f"(?P<p>{tails})?(?![{_WORD_CHAR}])")
 
     def _get_kiwi(self):
         """Kiwi 형태소 분석기를 인스턴스 레벨에서 싱글톤으로 안전하게 로드 및 캐시합니다."""
@@ -482,8 +490,12 @@ class SpokenRobustnessEngine:
             return text
 
         def _rep(m: "re.Match[str]") -> str:
-            val = COMPOUND_SYNONYMS[m.group("k")]
+            key = m.group("k")
+            val = COMPOUND_SYNONYMS[key]
             p = m.group("p") or ""
+            # 원래 말의 받침에 맞지 않는 '조사'는 조사가 아니라 낱말의 일부다('인터넷 선로'의 '로').
+            if p in PARTICLES and fix_particle(key, p) != p:
+                return m.group(0)
             return val + (fix_particle(val, p) if p else "")
 
         return self.compound_pattern.sub(_rep, text)

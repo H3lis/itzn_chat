@@ -1,0 +1,125 @@
+{
+ "무선 인터넷": {
+  "to": "무선망",
+  "clean": 82,
+  "tail_ok": 0,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "무선 공유기": {
+  "to": "AP",
+  "clean": 2,
+  "tail_ok": 1,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "와이파이 기기": {
+  "to": "AP",
+  "clean": 0,
+  "tail_ok": 1,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "와이파이 장비": {
+  "to": "AP",
+  "clean": 1,
+  "tail_ok": 1,
+  "left_mid": 0,
+  "right_mid": 1,
+  "left_ex": [],
+  "right_ex": [
+   "[와이파이 장비]이고"
+  ]
+ },
+ "와이파이 공유기": {
+  "to": "AP",
+  "clean": 2,
+  "tail_ok": 0,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "무선 기기": {
+  "to": "AP",
+  "clean": 0,
+  "tail_ok": 1,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "무선 장비": {
+  "to": "AP",
+  "clean": 2,
+  "tail_ok": 0,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "새걸로 가져왔는데": {
+  "to": "신규 설치하는데",
+  "clean": 1,
+  "tail_ok": 0,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "뭐뭐 설정해야해": {
+  "to": "어떻게 설정 및 추가해야해",
+  "clean": 1,
+  "tail_ok": 0,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "뭐뭐 설정해야": {
+  "to": "어떻게 설정 및 추가해야",
+  "clean": 0,
+  "tail_ok": 0,
+  "left_mid": 0,
+  "right_mid": 1,
+  "left_ex": [],
+  "right_ex": [
+   "[뭐뭐 설정해야]해"
+  ]
+ },
+ "유선 인터넷": {
+  "to": "학내망",
+  "clean": 5,
+  "tail_ok": 0,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ },
+ "학교 인터넷": {
+  "to": "학내망",
+  "clean": 5,
+  "tail_ok": 4,
+  "left_mid": 0,
+  "right_mid": 1,
+  "left_ex": [],
+  "right_ex": [
+   "[학교 인터넷]망"
+  ]
+ },
+ "와이파이 이름": {
+  "to": "SSID",
+  "clean": 11,
+  "tail_ok": 3,
+  "left_mid": 0,
+  "right_mid": 0,
+  "left_ex": [],
+  "right_ex": []
+ }
+}

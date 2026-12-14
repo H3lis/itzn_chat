@@ -95,3 +95,29 @@ def test_removed_dictionary_terms_kept(engine, query):
         if term in query:
             assert term in out
     assert "회선해지" not in out
+
+
+# ── 복합 동의어는 어절 경계에서만 바꾼다(2026-12-14) ──────────────────
+@pytest.mark.parametrize("query", [
+    "중학교 인터넷이 너무 느려요",          # 학교 인터넷 → '중학내망'
+    "시교육청 인터넷 담당자 연락처 알려주세요",  # 교육청 인터넷 → '시스쿨넷'
+    "유무선 장비 교체 주기가 궁금해요",        # 무선 장비 → '유AP'
+    "학교 인터넷망 구성이 궁금해요",          # → '학내망망'
+    "학교 인터넷전화가 안 돼요",             # → '학내망전화'
+    "인터넷 선택은 어떻게 하나요?",          # 인터넷 선 → 'UTP케이블택'
+    "인터넷 선로 공사 일정이 궁금해요",       # '로'는 받침 뒤 조사가 아님
+    "인터넷 포트번호를 바꾸고 싶어요",        # → '아웃렛번호'
+])
+def test_compound_not_replaced_mid_word(engine, query):
+    assert engine.run(query)["final_query"] == query
+
+
+@pytest.mark.parametrize("query,expected", [
+    ("학교 인터넷이 느려요", "학내망이 느려요"),
+    ("교실 무선 공유기를 바꾸고 싶어요", "교실 AP를 바꾸고 싶어요"),
+    ("인터넷 선이 빠졌어요", "UTP케이블이 빠졌어요"),
+    ("인터넷 먹통이에요", "품질장애예요"),
+    ("교육청 인터넷에서 막혔어요", "스쿨넷에서 막혔어요"),
+])
+def test_compound_replaced_at_word_boundary(engine, query, expected):
+    assert engine.run(query)["final_query"] == expected
