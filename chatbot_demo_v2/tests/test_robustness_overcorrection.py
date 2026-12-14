@@ -79,3 +79,19 @@ def test_synonym_particle_follows_batchim(engine, query, expected):
 ])
 def test_typo_recovery_still_works(engine, query, expected):
     assert engine.run(query)["final_query"] == expected
+
+
+# ── 사전 항목 삭제(2026-12-14, 사전항목_영향 보고서) ─────────────────
+# 크롬북→단말(기기 정보 손실), 교육망→스쿨넷(뜻이 다름), 인터넷 끊기→회선해지(장애가 해지로)는
+# A/B 측정에서 답을 나쁘게 만들어 사전에서 뺐다.
+@pytest.mark.parametrize("query", [
+    "크롬북 와이파이 설정은 어디서 해요?",
+    "업무망이랑 교육망은 뭐가 달라요?",
+    "수업 중에 인터넷 끊기는 일이 잦아요",
+])
+def test_removed_dictionary_terms_kept(engine, query):
+    out = engine.run(query)["final_query"]
+    for term in ("크롬북", "교육망", "인터넷 끊기"):
+        if term in query:
+            assert term in out
+    assert "회선해지" not in out
