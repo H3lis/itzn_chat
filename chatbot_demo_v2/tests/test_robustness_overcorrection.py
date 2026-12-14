@@ -9,7 +9,6 @@ import pytest
 
 from chatbot_demo_v2.robustness_tool.core import SpokenRobustnessEngine
 
-STAGE3 = pytest.mark.xfail(strict=True, reason="개선계획 3단계(정규화 엔진)에서 수정 예정")
 
 
 @pytest.fixture(scope="module")
@@ -17,7 +16,6 @@ def engine() -> SpokenRobustnessEngine:
     return SpokenRobustnessEngine(backend=None, vocab_freq={})
 
 
-@STAGE3
 def test_ip_not_typo_corrected(engine):
     assert engine.correct_typo("IP") == "IP"
 
@@ -27,25 +25,21 @@ def test_other_ascii_tokens_kept(engine, token):
     assert engine.correct_typo(token) == token
 
 
-@STAGE3
 def test_ip_kept_in_followup_click(engine):
     out = engine.run("네, IP와 MAC 정보에 대해 알려주세요")["final_query"]
     assert "IP" in out and "AP와" not in out
 
 
-@STAGE3
 def test_verb_ending_not_replaced(engine):
     out = engine.run("속도를 증속해야 하는 기준이 궁금해요")["final_query"]
     assert "하는" in out and "설치" not in out
 
 
-@STAGE3
 def test_separated_repeated_word_kept(engine):
     out = engine.run("통보는 몇 분 안에 하고 복구는 몇 시간인가요?")["final_query"]
     assert out.count("몇") == 2
 
 
-@STAGE3
 def test_particle_fixed_after_synonym(engine):
     out = engine.run("랜썬 연결표가 뭐예요?")["final_query"]
     assert "선번장이" in out and "선번장가" not in out
@@ -54,3 +48,34 @@ def test_particle_fixed_after_synonym(engine):
 def test_consecutive_stutter_still_removed(engine):
     """연속 반복 제거는 유지되어야 한다(3단계 수정 후에도 통과해야 함)."""
     assert engine.deduplicate_query("AP AP 불이 안 들어와요") == "AP 불이 안 들어와요"
+
+
+# ── 3단계에서 추가로 확인한 과교정 사례 ─────────────────────────────
+@pytest.mark.parametrize("query", [
+    "인터넷이 느린 것 같아요",                    # 느린 → 느림 (활용형 교정)
+    "비밀번호를 바꾸려면 어떻게 하면 되나요",       # 하면 → 화면
+    "알았는데 다시 안돼요",                       # 알았는데 → 달았는데
+    "'선번장' 양식 있나요?",                      # 따옴표 보존
+    "와이파이6 지원하나요",                       # 숫자 붙은 토큰 보존
+    "새 교실에 새 AP 설치",                       # 떨어진 반복 단어 보존
+    "광케이블이 끊겼어요",                        # 조사 유실
+])
+def test_query_left_unchanged(engine, query):
+    assert engine.run(query)["final_query"] == query
+
+
+@pytest.mark.parametrize("query,expected", [
+    ("와이파이가 안 돼요", "무선랜이 안 돼요"),
+    ("와이파이는 어디서 설정해요", "무선랜은 어디서 설정해요"),
+])
+def test_synonym_particle_follows_batchim(engine, query, expected):
+    assert engine.run(query)["final_query"] == expected
+
+
+@pytest.mark.parametrize("query,expected", [
+    ("인텨넷이 안돼요", "인터넷이 안돼요"),
+    ("와ㅣ파이 안돼요", "무선랜 안돼요"),
+    ("ㅇ녀결이 안돼요", "연결이 안돼요"),
+])
+def test_typo_recovery_still_works(engine, query, expected):
+    assert engine.run(query)["final_query"] == expected

@@ -84,6 +84,52 @@ def levenshtein_distance(s1: str, s2: str) -> int:
 
 
 # ---------------------------------------------------------------------------
+# 조사 보정 (2026-12-14, 개선계획 3-4): 동의어로 바꾼 뒤 받침에 맞게 조사를 고친다.
+#   '와이파이는' → '무선랜는'(X) → '무선랜은', '랜썬 연결표가' → '선번장가'(X) → '선번장이'
+# ---------------------------------------------------------------------------
+# (받침 있을 때, 받침 없을 때)
+_PARTICLE_PAIRS = (("이", "가"), ("은", "는"), ("을", "를"), ("과", "와"), ("으로", "로"))
+PARTICLES = tuple(p for pair in _PARTICLE_PAIRS for p in pair)
+# 영문 글자·숫자를 읽을 때 받침이 있는 것(엘·엠·엔·알 / 영·일·삼·육·칠·팔)
+_ASCII_BATCHIM = {"L": "ㄹ", "M": "ㅁ", "N": "ㄴ", "R": "ㄹ",
+                  "0": "ㅇ", "1": "ㄹ", "3": "ㅁ", "6": "ㄱ", "7": "ㄹ", "8": "ㄹ"}
+
+
+def _final_consonant(word: str) -> Optional[str]:
+    """단어 마지막 글자의 받침. 없으면 '', 판단할 수 없으면 None."""
+    word = (word or "").rstrip(")]'\" ")
+    if not word:
+        return None
+    ch = word[-1]
+    code = ord(ch)
+    if 0xAC00 <= code <= 0xD7A3:
+        jong = (code - 0xAC00) % 28
+        return "" if jong == 0 else ("ㄹ" if jong == 8 else "o")
+    if ch.isascii() and ch.isalnum():
+        return _ASCII_BATCHIM.get(ch.upper(), "")
+    return None
+
+
+def fix_particle(word: str, particle: str) -> str:
+    """word 뒤에 붙을 particle 을 받침에 맞게 고른다. 판단할 수 없으면 그대로 둔다."""
+    fc = _final_consonant(word)
+    if fc is None:
+        return particle
+    for with_b, without_b in _PARTICLE_PAIRS:
+        if particle in (with_b, without_b):
+            if with_b == "으로":  # ㄹ 받침 뒤에는 '로'
+                return without_b if fc in ("", "ㄹ") else with_b
+            return with_b if fc else without_b
+    return particle
+
+
+# 오타 교정 대상은 한글 음절·자모만으로 된 어절이다(3-1). 영문·숫자·기호가 섞이면 고치지 않는다
+# ('IP'→'AP', '와이파이6'→'무선랜', "'10G" 삭제가 실제로 일어났다).
+_HANGUL_ONLY_RE = re.compile(r"^[가-힣ㄱ-ㅣ]+$")
+_EDGE_PUNCT_RE = re.compile(r"^([^\w]*)(.*?)([^\w]*)$", re.DOTALL)
+
+
+# ---------------------------------------------------------------------------
 # 코어 강건성 엔진 클래스
 # ---------------------------------------------------------------------------
 class SpokenRobustnessEngine:
@@ -102,7 +148,8 @@ class SpokenRobustnessEngine:
         self.compound_pattern = None
         self._kiwi = None
         self._valid_noun_cache: Dict[str, bool] = {}
-        
+        self._inflected_cache: Dict[str, bool] = {}
+
         # 1. 동의어 기반 기본 오타 사전 사전 빌드
         default_vocab = {}
         for key, val in {**SINGLE_SYNONYMS, **COMPOUND_SYNONYMS}.items():
@@ -123,9 +170,14 @@ class SpokenRobustnessEngine:
         self._init_compound_pattern()
 
     def build_spell_dict(self, vocab_freq: Dict[str, int]) -> None:
-        """오타 교정을 위한 자소 분리 및 빈도 캐시를 구축합니다."""
+        """오타 교정을 위한 자소 분리 및 빈도 캐시를 구축합니다.
+
+        용언 활용형('까는', '깔다', '깔기' 등)은 정확 일치 치환에만 쓰고, 거리 기반 교정 후보에서는 뺀다(3-2).
+        '하는'이 자모 거리 1인 '까는'으로 바뀌어 '설치'가 되던 문제(파일럿 PILOT_DS3C 2턴).
+        """
         self.auto_spell_dict = {word: freq for word, freq in vocab_freq.items() if len(word) >= 2}
-        self.jamo_cache = {word: decompose_hangul(word) for word in self.auto_spell_dict.keys()}
+        self.jamo_cache = {word: decompose_hangul(word) for word in self.auto_spell_dict.keys()
+                           if not self._is_inflected_form(word)}
         logger.info("SpokenRobustnessEngine: Spell Dictionary 빌드 완료. (총 %d개 단어 등록)", len(self.auto_spell_dict))
 
     def build_from_rag3_index(self, config: Any, backend: Any) -> None:
@@ -172,7 +224,14 @@ class SpokenRobustnessEngine:
     def _init_compound_pattern(self) -> None:
         """복합 동의어 사전 정규식 컴파일"""
         sorted_keys = sorted(COMPOUND_SYNONYMS.keys(), key=len, reverse=True)
-        self.compound_pattern = re.compile("|".join(re.escape(key) for key in sorted_keys))
+        if not sorted_keys:
+            self.compound_pattern = None
+            return
+        # 바로 뒤에 붙은 조사(어절 끝)도 함께 잡아 받침에 맞게 고친다(3-4).
+        particles = "|".join(sorted(PARTICLES, key=len, reverse=True))
+        self.compound_pattern = re.compile(
+            "(?P<k>" + "|".join(re.escape(key) for key in sorted_keys) + ")"
+            + f"(?P<p>(?:{particles})(?![가-힣]))?")
 
     def _get_kiwi(self):
         """Kiwi 형태소 분석기를 인스턴스 레벨에서 싱글톤으로 안전하게 로드 및 캐시합니다."""
@@ -215,6 +274,32 @@ class SpokenRobustnessEngine:
             
         self._valid_noun_cache[word] = False
         return False
+
+    def _is_inflected_form(self, word: str) -> bool:
+        """용언 활용형인지(3-2): 용언 어간 또는 '명사+하다/되다'로 시작해 어미로 끝나고, 미등록어·기호가 없다.
+
+        예) 하는·느린·끊긴·알았는데·들었는데·하면·걱정해야·설정해도 → True (교정하지 않는다)
+            끈켜요(끈+켜+어요)·자꼬·와ㅣ파이 → False (오타 교정 대상으로 남는다)
+        """
+        if not word or not _HANGUL_ONLY_RE.match(word):
+            return False
+        if word in self._inflected_cache:
+            return self._inflected_cache[word]
+        result = False
+        kiwi = self._get_kiwi()
+        if kiwi is not None:
+            try:
+                toks = kiwi.tokenize(word)
+                tags = [t.tag for t in toks]
+                clean = toks and not any(getattr(t, "oov", False) or t.tag in ("SW", "UN") for t in toks)
+                starts_pred = bool(tags) and (
+                    tags[0].startswith(("VV", "VA", "VX"))
+                    or (len(tags) >= 2 and tags[0] in ("NNG", "NNP", "XR") and tags[1] in ("XSV", "XSA")))
+                result = bool(clean and starts_pred and tags[-1].startswith("E"))
+            except Exception:  # noqa: BLE001
+                result = False
+        self._inflected_cache[word] = result
+        return result
 
     def is_colloquial_query(self, question: str) -> bool:
         """사용자 입력 질문이 구어체, 질문형, 감탄문, 또는 어미/대명사에 해당하는지 판별합니다."""
@@ -313,9 +398,17 @@ class SpokenRobustnessEngine:
         """자소 편집거리를 적용해 3중 가드레일(동의어 우회, 유효 명사 보호, 편집거리 1~2, 빈도 가변) 기반 오타 교정을 수행합니다."""
         if not self.auto_spell_dict or len(word) < 2:
             return word
-            
+
+        # 0. 영문·숫자·기호가 섞인 어절은 고치지 않는다(3-1). 'IP'→'AP'(자모 거리 1) 차단.
+        if not _HANGUL_ONLY_RE.match(word):
+            return word
+
         # 1. Exact Match 바이패스
         if word in self.auto_spell_dict:
+            return word
+
+        # 1-1. 정상 용언 활용형은 고치지 않는다(3-2). '느린'→'느림', '하면'→'화면', '알았는데'→'달았는데' 차단.
+        if self._is_inflected_form(word):
             return word
             
         # 2. 보호용 기능어/대명사/의문사/수식어 바이패스
@@ -364,104 +457,111 @@ class SpokenRobustnessEngine:
                 
         return word
 
+    _SUFFIXES = sorted([
+        '하다는데', '하는데', '하고싶어요', '하고싶습니다', '하고싶은데', '하고싶다', '하고싶어', '하고있다', '하고있어',
+        '하고있는', '하십시오', '하더라도', '해보면', '해보고', '해주는', '해주고',
+        '으로', '라고', '이며', '이다', '인데', '이라', '에서', '에게', '한테', '까지', '부터',
+        '하고', '하여', '해서', '하면', '하기', '하길', '하는', '함은',
+        '되고', '되어', '돼서', '되면', '되기', '되는',
+        '하세요', '합니다', '해줘', '해', '함', '가', '이', '는', '은', '를', '을', '에', '의', '로', '과', '와', '고', '며', '인'
+    ], key=len, reverse=True)
+
+    def _split_suffix(self, word: str) -> tuple[str, str]:
+        for suffix in self._SUFFIXES:
+            if word.endswith(suffix) and len(word) > len(suffix):
+                return word[:-len(suffix)], suffix
+        return word, ""
+
+    def _is_known(self, word: str) -> bool:
+        return (word in SINGLE_SYNONYMS or word in self.auto_spell_dict
+                or self._is_valid_standalone_noun(word))
+
+    def _compound_sub(self, text: str) -> str:
+        """복합 동의어 치환. 바로 뒤에 붙은 조사는 바뀐 말의 받침에 맞춘다(3-4)."""
+        if not self.compound_pattern:
+            return text
+
+        def _rep(m: "re.Match[str]") -> str:
+            val = COMPOUND_SYNONYMS[m.group("k")]
+            p = m.group("p") or ""
+            return val + (fix_particle(val, p) if p else "")
+
+        return self.compound_pattern.sub(_rep, text)
+
     def preprocess_query(self, text: str) -> str:
         """조사/어미 분리 오타 교정 및 복합 동의어 치환을 적용합니다."""
         if not text:
             return text
 
         # 0. 원문 대상 복합 동의어 1차 선행 치환 (단일 동의어로 쪼개지기 전 '와이파이 기기' -> 'AP' 등 우선 매칭)
-        if self.compound_pattern:
-            text = self.compound_pattern.sub(lambda m: COMPOUND_SYNONYMS[m.group(0)], text)
+        text = self._compound_sub(text)
 
-        # 1. 띄어쓰기(어절) 단위 조사 및 어미 분리형 오타 교정 (단일 동의어 치환 전 오타만 먼저 복원)
-        words = text.split()
+        # 1. 어절 단위 오타 교정 (단일 동의어 치환 전 오타만 먼저 복원)
         typo_corrected_words = []
+        for word in text.split():
+            # 앞뒤 기호를 떼고 교정한다("'네트워크"의 따옴표가 '오타'로 지워지던 문제).
+            lead, core, trail = _EDGE_PUNCT_RE.match(word).groups()
 
-        suffix_list = [
-            '하다는데', '하는데', '하고싶어요', '하고싶습니다', '하고싶은데', '하고싶다', '하고싶어', '하고있다', '하고있어',
-            '하고있는', '하십시오', '하더라도', '해보면', '해보고', '해주는', '해주고',
-            '으로', '라고', '이며', '이다', '인데', '이라', '에서', '에게', '한테', '까지', '부터',
-            '하고', '하여', '해서', '하면', '하기', '하길', '하는', '함은',
-            '되고', '되어', '돼서', '되면', '되기', '되는',
-            '하세요', '합니다', '해줘', '해', '함', '가', '이', '는', '은', '를', '을', '에', '의', '로', '과', '와', '고', '며', '인'
-        ]
-        sorted_suffixes = sorted(suffix_list, key=len, reverse=True)
+            # 0단계: 사전·동의어에 있는 온전한 단어이거나 유효 단일 명사면 그대로 둔다.
+            if not core or self._is_known(core):
+                typo_corrected_words.append(word)
+                continue
 
-        for word in words:
-            clean_word = word.rstrip(".,?!~")
-            punct = word[len(clean_word):]
-
-            # 0단계: 이미 동의어 사전이나 스펠링 사전에 등록된 온전한 단어이거나 유효 단일 명사인 경우
-            # 끝 글자('이', '인', '가' 등)를 조사로 오인해 절단하지 않고 원형 그대로 보존
-            if (
-                clean_word in SINGLE_SYNONYMS
-                or clean_word in self.auto_spell_dict
-                or self._is_valid_standalone_noun(clean_word)
-            ):
-                typo_corrected_words.append(clean_word + punct)
+            # 0-1단계: 조사·어미를 떼면 아는 단어인 경우도 그대로 둔다(3-4).
+            # '와이파이가'를 거리 2로 '와이파이'에 맞추며 조사 '가'가 사라지던 문제.
+            base_word, matched_suffix = self._split_suffix(core)
+            if matched_suffix and self._is_known(base_word):
+                typo_corrected_words.append(word)
                 continue
 
             # 1단계: 꼬리를 자르지 않은 원본 상태로 먼저 교정 시도 (예: 와이ㅏ이 보호)
-            corrected_full = self.correct_typo(clean_word)
-            if corrected_full != clean_word:
-                typo_corrected_words.append(corrected_full + punct)
+            corrected_full = self.correct_typo(core)
+            if corrected_full != core:
+                typo_corrected_words.append(lead + corrected_full + trail)
                 continue
 
-            # 2단계: 실패 시 어미/조사 리스트를 기반으로 분리 후 재시도 (예: ㅇ녀결이 분리)
-            matched_suffix = ""
-            base_word = clean_word
-
-            for suffix in sorted_suffixes:
-                if clean_word.endswith(suffix) and len(clean_word) > len(suffix):
-                    base_word = clean_word[:-len(suffix)]
-                    matched_suffix = suffix
-                    break
-
+            # 2단계: 실패 시 어미/조사를 떼고 재시도 (예: ㅇ녀결이 분리)
             corrected_base = self.correct_typo(base_word)
-            typo_corrected_words.append(corrected_base + matched_suffix + punct)
+            typo_corrected_words.append(lead + corrected_base + matched_suffix + trail)
 
         text = " ".join(typo_corrected_words)
 
         # 2. 오타 교정 후 복합 동의어 2차 치환 (예: '와이ㅏ이 기기' -> '와이파이 기기' -> 'AP')
-        if self.compound_pattern:
-            text = self.compound_pattern.sub(lambda m: COMPOUND_SYNONYMS[m.group(0)], text)
+        text = self._compound_sub(text)
 
         # 3. 남은 개별 어절에 대한 단일 동의어 치환 ('와이파이' -> '무선랜' 등)
         final_words = []
         for word in text.split():
-            clean_word = word.rstrip(".,?!~")
-            punct = word[len(clean_word):]
+            lead, core, trail = _EDGE_PUNCT_RE.match(word).groups()
 
-            if clean_word in SINGLE_SYNONYMS:
-                final_words.append(SINGLE_SYNONYMS[clean_word] + punct)
+            if core in SINGLE_SYNONYMS:
+                final_words.append(lead + SINGLE_SYNONYMS[core] + trail)
                 continue
 
             # 온전한 사전 등록 단어/단일 명사가 아닌 경우에만 조사 분리 후 어근 단일 동의어 치환
-            if clean_word not in self.auto_spell_dict and not self._is_valid_standalone_noun(clean_word):
-                matched_suffix = ""
-                base_word = clean_word
-                for suffix in sorted_suffixes:
-                    if clean_word.endswith(suffix) and len(clean_word) > len(suffix):
-                        base_word = clean_word[:-len(suffix)]
-                        matched_suffix = suffix
-                        break
+            if core not in self.auto_spell_dict and not self._is_valid_standalone_noun(core):
+                base_word, matched_suffix = self._split_suffix(core)
                 if matched_suffix and base_word in SINGLE_SYNONYMS:
-                    final_words.append(SINGLE_SYNONYMS[base_word] + matched_suffix + punct)
+                    val = SINGLE_SYNONYMS[base_word]
+                    suffix = fix_particle(val, matched_suffix) if matched_suffix in PARTICLES else matched_suffix
+                    final_words.append(lead + val + suffix + trail)
                     continue
 
-            final_words.append(clean_word + punct)
+            final_words.append(word)
 
         return " ".join(final_words)
 
     def deduplicate_query(self, query: str) -> str:
-        """검색 쿼리 내의 중복 단어를 순서를 유지하며 제거합니다."""
-        seen = set()
-        deduped = []
+        """연속으로 반복된 같은 어절만 지운다('AP AP' → 'AP').
+
+        2026-12-14(3-3): 떨어져 있는 같은 단어까지 지우면 뜻이 바뀌었다("몇 분 … 몇 시간"의 두 번째 '몇',
+        "WiFi 개요 … WiFi 신호강도"의 두 번째 'WiFi', "새 학기에 새 인터넷 회선"의 두 번째 '새').
+        """
+        deduped: list[str] = []
         for word in query.split():
-            clean = word.strip().lower()
-            if clean not in seen:
-                seen.add(clean)
-                deduped.append(word)
+            if deduped and deduped[-1].strip().lower() == word.strip().lower():
+                continue
+            deduped.append(word)
         return " ".join(deduped)
 
     def run(self, question: str) -> Dict[str, Any]:
