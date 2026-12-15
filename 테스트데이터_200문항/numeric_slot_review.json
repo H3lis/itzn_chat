@@ -1,0 +1,25 @@
+{
+  "description": "Final user response numeric review. Indexes are zero-based indexes in the saved numeric_slots.jsonl for the recorded run. Exclude names, colors, text procedures, and numbers appearing only as an item identifier.",
+  "source_sha256": "a1b0007b6586ab5330144356344412668c9c61002f761515c25a64943f49b33a",
+  "overrides": {
+    "RAG_M_003": {"1": "correct"},
+    "RAG_M_007": {"0": "correct", "3": "correct"},
+    "RAG_M_009": {"0": "excluded"},
+    "RAG_M_011": {"0": "missing", "1": "missing", "2": "missing"},
+    "RAG_M_018": {"1": "correct"},
+    "RAG_M_023": {"0": "correct", "1": "correct", "2": "correct", "3": "correct"},
+    "RAG_M_025": {"0": "excluded"},
+    "RAG_M_026": {"0": "correct", "1": "correct"},
+    "RAG_M_028": {"1": "correct"},
+    "RAG_M_030": {"0": "excluded", "1": "excluded", "2": "excluded", "3": "excluded"},
+    "RAG_M_041": {"0": "excluded", "1": "excluded", "2": "excluded"},
+    "RAG_M_045": {"1": "excluded"},
+    "RAG_M_046": {"0": "correct", "1": "excluded", "2": "excluded"},
+    "RAG_M_051": {"0": "excluded", "1": "excluded", "2": "excluded", "3": "excluded", "4": "excluded", "5": "excluded"},
+    "RAG_M_056": {"0": "excluded", "1": "excluded"},
+    "RAG_M_069": {"1": "excluded", "2": "excluded"},
+    "RAG_M_072": {"1": "excluded"},
+    "RAG_M_081": {"2": "excluded"},
+    "RAG_M_094": {"0": "excluded"}
+  }
+}
