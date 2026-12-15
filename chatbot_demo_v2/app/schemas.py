@@ -81,6 +81,8 @@ class ChatResponse(BaseModel):
     grader_verdict: Optional[str] = None
     #: 답변 문장에 [p53] 로 인용된 쪽번호(근거와 대조 검증됨). 2026-07-27 작업 9.
     citations: list[int] = []
+    #: 답변에 쓴 FAQ ID(FAQ 경로일 때만). 채점·통계용. 2026-12-14 개선계획 6단계.
+    faq_id: Optional[str] = None
 
 
 class HealthResponse(BaseModel):

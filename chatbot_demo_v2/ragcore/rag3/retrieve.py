@@ -213,6 +213,7 @@ def _run_retrieval_reranked(question: str, config: Config, backend: Backend) -> 
         pm = id2meta.get(pid, p["meta"])
         selected_pages.append({
             "document_name": pm.get("document_name", p["meta"].get("document_name")),
+            "doc_slug": pm.get("doc_slug", p["meta"].get("doc_slug")),   # 응답 evidence[].document_id 용
             "page_number": int(pm.get("page_number", p["meta"].get("page_number"))),
             "page_score": round(p["score"], 4),
             "page_type": pm.get("page_type", "text"),
@@ -289,7 +290,8 @@ def _run_retrieval_gated(question: str, config: Config, backend: Backend) -> Ret
     if not top_pages:
         return RetrievalResult(question, docs, [], answer_path="none", route_reason="선정 문서에서 관련 페이지 못 찾음")
     selected_pages = [{
-        "document_name": r.metadata["document_name"], "page_number": r.metadata["page_number"],
+        "document_name": r.metadata["document_name"], "doc_slug": r.metadata.get("doc_slug"),
+        "page_number": r.metadata["page_number"],
         "page_score": round(r.score, 6), "page_type": r.metadata.get("page_type", "text"),
         "is_scanned": bool(r.metadata.get("is_scanned")), "has_table": bool(r.metadata.get("has_table")),
         "figure_area_ratio": float(r.metadata.get("figure_area_ratio", 0.0)),

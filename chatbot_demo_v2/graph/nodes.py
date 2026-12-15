@@ -515,6 +515,12 @@ ABSTAIN_MESSAGE = (
     "학교 정보부 담당 선생님께 문의하시거나, 스쿨넷 서비스 지원센터(1899-0979)로 "
     "연락해 주세요."
 )
+# 2026-12-14(개선계획 6단계): 네트워크와 무관한 질문(급식·방송 앰프·날씨 등)에는 스쿨넷 지원센터
+# 번호 대신 담당 부서 문의를 안내한다. 지원센터로 엉뚱한 문의가 가지 않게 하기 위함.
+OUT_OF_SCOPE_MESSAGE = (
+    "죄송합니다. 이 상담봇은 학교 네트워크(인터넷·와이파이·스쿨넷) 이용과 장애 상담만 도와드릴 수 있습니다. "
+    "문의하신 내용은 학교의 해당 업무 담당 부서에 문의해 주세요."
+)
 
 
 class EmptyInputError(Exception):
@@ -1812,6 +1818,29 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         }
 
     # ---------- 10. final_formatter ----------
+    def _is_out_of_scope(state: ChatState) -> bool:
+        """보류 질문이 상담 범위 밖인지(6단계). 웹검색 도메인 게이트가 이미 막았으면 그 판정을 쓰고,
+        아니면 FAQ 점수가 거의 0인 경우에만 같은 게이트(LLM 1회)를 돌린다.
+        보정 자료상 범위 밖 질문의 FAQ 1위 점수는 최대 0.003, 범위 안 질문은 0.025 이상도 있다."""
+        if "상담 범위 밖 질문" in (state.get("route_reason") or ""):
+            return True
+        cur = getattr(ctx, "settings", settings)
+        max_score = float(getattr(cur, "out_of_scope_max_faq_score", 0.05))
+        if max_score <= 0:
+            return False
+        best = (state.get("scenario_match") or {}).get("best_score")
+        if best is None or float(best) >= max_score:
+            return False
+        question = (state.get("standalone_question") or state.get("user_input") or "").strip()
+        if not question:
+            return False
+        try:
+            verdict = _domain_gate(question)
+        except Exception:  # noqa: BLE001 — 판정 실패는 일반 보류 안내로
+            verdict = None
+        _node_meta({"out_of_scope_gate": verdict}, tags=[f"scope_gate:{verdict}"])
+        return verdict is False
+
     def final_formatter(state: ChatState) -> dict:
         route = state.get("route")
         out: dict = {}
@@ -1894,15 +1923,17 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                     },
                 )
         else:  # abstain
+            out_of_scope = _is_out_of_scope(state)
             out.update(
-                final_answer=ABSTAIN_MESSAGE,
+                final_answer=OUT_OF_SCOPE_MESSAGE if out_of_scope else ABSTAIN_MESSAGE,
                 answer_path="none",
                 answer_source="none",
                 confidence="abstain",
                 evidence=[],
                 verification=None,
                 options=[],
-                source_meta={"type": "abstain"},
+                source_meta=({"type": "abstain", "scope": "out_of_domain"} if out_of_scope
+                             else {"type": "abstain"}),
             )
 
         timings = dict(state.get("timings") or {})

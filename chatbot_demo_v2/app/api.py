@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import re
+import time
 import uuid
 from pathlib import Path
 from typing import Optional
@@ -165,6 +166,18 @@ def _build_init_state(body: ChatRequest, session_id: str, thread_id: str) -> dic
     }
 
 
+def _answer_faq_id(result: dict) -> str | None:
+    """FAQ 모범답변으로 답했을 때 그 FAQ ID. 다른 경로(RAG·웹·보류·시나리오)는 None."""
+    if (result.get("source_meta") or {}).get("type") != "faq":
+        return None
+    return (result.get("scenario_match") or {}).get("matched_id")
+
+
+def _clarify_timings(t0: float) -> dict:
+    total = round(time.perf_counter() - t0, 3)
+    return {"total_s": total}
+
+
 def _shape_response(session_id: str, run_id: str, result: dict) -> ChatResponse:
     timings = result.get("timings") or {}
     return ChatResponse(
@@ -196,6 +209,7 @@ def _shape_response(session_id: str, run_id: str, result: dict) -> ChatResponse:
         grader_verdict=result.get("grader_verdict"),
         citations=result.get("citations") or [],
         clarify=result.get("clarify"),
+        faq_id=_answer_faq_id(result),
     )
 
 
@@ -242,6 +256,7 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse:
             _safe_record_history(ctx, session_id, run_id, body, block_result)
             return _shape_response(session_id, run_id, block_result)
 
+    t0 = time.perf_counter()
     with ctx.track_llm_inference():
         if body.clarify_response is not None:
             # clarify 되묻기 재개(HITL) — 같은 thread 로 resume.
@@ -272,6 +287,8 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse:
                 "candidates": payload.get("candidates") or [],
             },
             trace=result.get("trace") or [],
+            timings=(clar_t := _clarify_timings(t0)),
+            elapsed_seconds=clar_t["total_s"],
         )
     _safe_record_history(ctx, session_id, run_id, body, result)
     return _shape_response(session_id, run_id, result)
@@ -380,6 +397,7 @@ def chat_stream(request: Request, body: ChatRequest):
 
     def gen():
         interrupt_payload = None
+        t0 = time.perf_counter()
         try:
             yield _sse("progress", {"stage": "start", "msg": "요청을 처리하고 있어요…"})
             for mode, chunk in ctx.graph.stream(
@@ -403,6 +421,7 @@ def chat_stream(request: Request, body: ChatRequest):
                     "run_id": run_id,
                     "message": clarify_msg,
                     "candidates": interrupt_payload.get("candidates") or [],
+                    "timings": _clarify_timings(t0),
                 })
                 _safe_record_history(ctx, session_id, run_id, body, {
                     "route": "clarify", "route_reason": "모호 질의 되묻기",

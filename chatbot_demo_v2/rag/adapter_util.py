@@ -172,6 +172,8 @@ def normalize_rag_result(
         evidence_out.append(
             {
                 "rank": rank,
+                # 문서 ID = 색인의 doc_slug(document_metadata.json 키와 같다). 6단계 측정 필드.
+                "document_id": ev.get("doc_slug") or None,
                 "document_name": ev.get("document_name"),
                 "page_number": ev.get("page_number"),
                 "image_url": urls.get("image_url"),

@@ -132,6 +132,7 @@ def _finalize(question, retrieval: RetrievalResult, final_answer: str, path: str
     metrics.record_timing("total", time.time() - t0)
     evidence = [
         {"document_name": p["document_name"], "page_number": p["page_number"],
+         "doc_slug": p.get("doc_slug"),
          "page_image_path": p.get("page_image_path", ""), "table_crop_path": p.get("table_crop_path", "")}
         for p in retrieval.selected_pages
     ]
