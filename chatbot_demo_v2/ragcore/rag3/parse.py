@@ -40,6 +40,9 @@ class PageRecord:
     #: 순수 그림 페이지 판정용: figure 블록 면적 합 / 페이지 면적.
     figure_area_ratio: float
     char_count: int = 0
+    #: 가로 한 장에 두 쪽이 나란히 인쇄된 페이지(pdfplumber 2단 추출). text 는 왼쪽 쪽, 오른쪽 쪽,
+    #: 표 마크다운 순으로 빈 줄 하나("\n\n")를 사이에 두고 이어진다. 청킹이 이 경계에서 나눈다.
+    two_up: bool = False
 
 
 @dataclass

@@ -32,6 +32,66 @@ def _table_to_markdown(table: list[list[str | None]]) -> str:
     return "\n".join(lines)
 
 
+def _table_lost_column(table: list[list[str | None]]) -> bool:
+    """머리글에 이름이 있는데 본문 칸이 모두 빈 열이 있으면 추출 실패로 본다.
+
+    2026-12-16(개선계획 4-1): 5단계 제공 가이드 p11 요금표에서 '제주특별자치도 교육청' 열이 통째로 비어
+    추출됐다. 이 표가 본문에 함께 들어가 "요금이 공란"이라는 답이 나왔다. 이런 표는 버리고 본문 줄을 쓴다.
+    """
+    if not table or len(table) < 4:
+        return False
+    head, body = table[:2], table[2:]
+    width = max(len(r) for r in table)
+    for c in range(width):
+        label = any((r[c] if c < len(r) else None) not in (None, "") for r in head)
+        empty = all((r[c] if c < len(r) else None) in (None, "") for r in body)
+        if label and empty:
+            return True
+    return False
+
+
+def _is_two_up(pl_page) -> bool:
+    """가로 한 장에 두 쪽이 나란히 인쇄된 페이지인지(가로형이고 좌우 반쪽에 각각 본문이 있음)."""
+    w, h = pl_page.width, pl_page.height
+    if w < h * 1.2:
+        return False
+    try:
+        left = pl_page.crop((0, 0, w / 2, h)).extract_text() or ""
+        right = pl_page.crop((w / 2, 0, w, h)).extract_text() or ""
+    except Exception:
+        return False
+    return len(left.strip()) > 50 and len(right.strip()) > 50
+
+
+def _extract_page(pl_page) -> tuple[str, list[str], tuple[float, float, float, float] | None, bool]:
+    """페이지 본문·표 마크다운·첫 표의 정규화 bbox·2단 여부.
+
+    2단(두 쪽 나란히) 페이지는 좌우 반쪽을 따로 읽는다. 통째로 읽으면 왼쪽 쪽과 오른쪽 쪽의 줄이
+    한 줄씩 섞인다(5단계 제공 가이드 p16 SLA 표의 '30분 이내 통보'·'1시간 이내 복구'가 다른 줄과 섞였다).
+    """
+    pw, ph = pl_page.width, pl_page.height
+    two_up = _is_two_up(pl_page)
+    regions = [(0, 0, pw / 2, ph), (pw / 2, 0, pw, ph)] if two_up else [None]
+    texts: list[str] = []
+    tables_md: list[str] = []
+    bbox_norm = None
+    for box in regions:
+        part = pl_page.crop(box) if box else pl_page
+        texts.append(part.extract_text() or "")
+        for t in part.find_tables():
+            rows = t.extract()
+            if _table_lost_column(rows):
+                continue
+            md = _table_to_markdown(rows)
+            if md:
+                tables_md.append(md)
+                if bbox_norm is None:
+                    x0, top, x1, bottom = t.bbox   # crop 해도 bbox 는 원래 페이지 좌표다
+                    bbox_norm = (x0 / pw, top / ph, x1 / pw, bottom / ph)
+    text = "\n\n".join(s for s in texts if s.strip())
+    return text, tables_md, bbox_norm, two_up
+
+
 def _classify_page(fitz_page: fitz.Page, text: str, has_table: bool) -> tuple[str, float]:
     has_text = len(text.strip()) > 50
     images = fitz_page.get_images()
@@ -74,17 +134,10 @@ def parse_pdf_pdfplumber(abs_path: Path, rel_path: str, config: Config) -> Docum
             text = ""
             tables_md: list[str] = []
             table_bbox_norm: tuple[float, float, float, float] | None = None
+            two_up = False
             try:
                 pl_page = plumber_doc.pages[i]
-                text = pl_page.extract_text() or ""
-                pw, ph = pl_page.width, pl_page.height
-                for t in pl_page.find_tables():
-                    md = _table_to_markdown(t.extract())
-                    if md:
-                        tables_md.append(md)
-                        if table_bbox_norm is None:
-                            x0, top, x1, bottom = t.bbox
-                            table_bbox_norm = (x0 / pw, top / ph, x1 / pw, bottom / ph)
+                text, tables_md, table_bbox_norm, two_up = _extract_page(pl_page)
             except Exception as e:
                 logger.warning("%s p%d pdfplumber 추출 실패: %s", rel_path, page_num, e)
 
@@ -128,6 +181,7 @@ def parse_pdf_pdfplumber(abs_path: Path, rel_path: str, config: Config) -> Docum
                     page_image_path=str(page_image_path),
                     figure_area_ratio=figure_area_ratio,
                     char_count=len(full_text.strip()),
+                    two_up=two_up,
                 )
             )
     finally:

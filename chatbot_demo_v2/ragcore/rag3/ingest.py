@@ -150,6 +150,22 @@ def _chunk_metadata(ch) -> dict[str, Any]:
     }
 
 
+def _pack_paragraphs(text: str, config) -> list[str]:
+    """줄 단위로 chunk_target_chars 까지 모은 조각 목록(아래 일반 텍스트 페이지 규칙과 같은 기준)."""
+    out: list[str] = []
+    cur = ""
+    for para in (x.strip() for x in text.split("\n")):
+        if not para:
+            continue
+        if len(cur) + len(para) > config.chunk_target_chars and len(cur) >= config.chunk_min_chars:
+            out.append(cur.strip())
+            cur = ""
+        cur += para + "\n"
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
 def collect_chunk_records(
     config: Config, prefix_map: dict[str, str], slug: str, doc_info: DocumentInfo,
 ) -> tuple[list[str], list[str], list[dict[str, Any]], dict[str, int]] | None:
@@ -170,6 +186,29 @@ def collect_chunk_records(
         for p in doc_info.pages:
             p_text = (p.text or "").strip()
             if not p_text:
+                continue
+
+            # 2단(두 쪽 나란히) 페이지: 왼쪽 쪽·오른쪽 쪽·표마다 따로 청크화한다.
+            # 원격 리랭커는 청크 앞부분(실측 약 700~900자)만 보므로, 한 청크로 두면 오른쪽 쪽 내용이
+            # 잘려 순위가 떨어진다(2026-12-16, 5단계 제공 가이드 p10: 0.695 → 오른쪽만 0.999).
+            if getattr(p, "two_up", False):
+                seq = 1
+                for seg in (x.strip() for x in p_text.split("\n\n")):
+                    if not seg:
+                        continue
+                    is_table = seg.startswith("|")
+                    pieces = [seg] if is_table else _pack_paragraphs(seg, config)
+                    for piece in pieces:
+                        cid = f"{slug}_p{p.page_number:04d}_c{seq:02d}"
+                        ids.append(cid)
+                        texts.append(f"{prefix} | p{p.page_number}\n{piece}")
+                        m = _page_metadata(doc_info, p)
+                        m["chunk_id"] = cid
+                        m["block_type"] = "table" if is_table else "text"
+                        m["heading_path"] = ""
+                        metas.append(m)
+                        type_counts["table" if is_table else "text"] += 1
+                        seq += 1
                 continue
 
             # 페이지가 표 중심(엑셀 시트 등)인 경우: 표를 쪼개지 않고 통째로 청크화

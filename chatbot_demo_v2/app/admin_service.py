@@ -66,14 +66,17 @@ class DocumentManager:
         """설정의 ragdata_dir 및 docs_dir 경로가 강제 반영된 ragcore Config 인스턴스 반환."""
         prepare_ragcore_imports(self.settings)
         from ..ragcore.rag3.config import load_config
-        cfg = load_config(
-            str(self.settings.ragcore_config),
-            overrides={
-                "documents_dir": str(self.docs_dir.resolve()),
-                "index_dir": str((Path(self.settings.ragdata_dir) / "index").resolve()),
-                "source_parsed_dir": str((Path(self.settings.ragdata_dir) / "source_parsed").resolve()),
-            },
-        )
+        overrides = {
+            "documents_dir": str(self.docs_dir.resolve()),
+            "index_dir": str((Path(self.settings.ragdata_dir) / "index").resolve()),
+            "source_parsed_dir": str((Path(self.settings.ragdata_dir) / "source_parsed").resolve()),
+        }
+        # 단일 문서 재색인도 전체 색인(reindex.py)과 같은 카탈로그를 써야 청크 앞
+        # 분류·범위·키워드 접두어가 유지된다. 없으면 빠진 채로 색인돼 검색 순위가 떨어진다.
+        catalog = getattr(self.settings, "raw_catalog_path", None)
+        if catalog is not None and Path(catalog).is_file():
+            overrides["catalog_excel_path"] = str(Path(catalog).resolve())
+        cfg = load_config(str(self.settings.ragcore_config), overrides=overrides)
         cfg.ensure_dirs()
         return cfg
 
