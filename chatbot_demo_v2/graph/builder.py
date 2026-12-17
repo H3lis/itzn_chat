@@ -89,12 +89,14 @@ def build_rag_subgraph(deps: RagDeps):
             "rollback_top1": "rollback_top1",
             "rollback_vision": "rollback_vision",
             "rollback_ocr": "rollback_ocr",
+            "regen_conditions": "regen_conditions",
             "done": "finalize",
         },
     )
     g.add_edge("rollback_top1", "finalize")
     g.add_edge("rollback_vision", "finalize")
     g.add_edge("rollback_ocr", "finalize")
+    g.add_edge("regen_conditions", "finalize")
     g.add_edge("finalize", END)
     # name 을 주지 않으면 LangSmith 에 자식 run 이 "LangGraph" 로 찍혀 어떤 서브그래프인지
     # 구분되지 않는다(실측 확인) → 트레이스 가독성을 위해 명시.

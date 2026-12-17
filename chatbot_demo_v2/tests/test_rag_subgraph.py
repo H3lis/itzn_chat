@@ -191,6 +191,55 @@ def test_rollback_top1_on_abstain(patch_primitives):
     assert any(h["action"] == "rollback_text_top1" for h in res["rollback_history"])
 
 
+def _cond_case(patch_primitives, monkeypatch, verifies):
+    """수치·조건 불일치(4-3) 시나리오: 답변 질문 문자열과 검증 결과를 순서대로 기록·반환."""
+    asked: list[str] = []
+
+    def answer(q, pages, backend, config):
+        asked.append(q)
+        return {"final_answer": f"답변{len(asked)}", "context": "c", "raw": ""}
+
+    monkeypatch.setattr(_answerx_mod, "answer_text_from_pages_x", answer)
+    vi = {"i": 0}
+
+    def verify_seq(ans, path):
+        v = verifies[min(vi["i"], len(verifies) - 1)]
+        vi["i"] += 1
+        return {"abstain": False, "unsupported_claims": [], "transcription_ocr_mismatch": [],
+                "confidence": "high", **v}
+
+    patch_primitives["verify"] = verify_seq
+    return asked
+
+
+BAD = {"condition_mismatches": ["'30분': 기준 시점('통보')이 근거('발생')와 다름"], "confidence": "low"}
+
+
+def test_condition_mismatch_regenerates_once_with_hint(patch_primitives, monkeypatch):
+    asked = _cond_case(patch_primitives, monkeypatch, [BAD, {"condition_mismatches": []}])
+    res = _run(patch_primitives, _fake_config())["result"]
+    assert len(asked) == 2
+    assert "기준 시점('통보')" in asked[1] and "근거 문구를 그대로" in asked[1]
+    assert res["final_answer"] == "답변2"
+    assert res["confidence"] == "high"
+    assert any(h["action"] == "regen_conditions" for h in res["rollback_history"])
+
+
+def test_condition_mismatch_left_after_regen_is_held(patch_primitives, monkeypatch):
+    asked = _cond_case(patch_primitives, monkeypatch, [BAD, BAD])
+    res = _run(patch_primitives, _fake_config())["result"]
+    assert len(asked) == 2                         # 재생성은 1회뿐
+    assert res["final_answer"] == "답변1"          # 재생성 답도 어긋나면 원래 답을 두고
+    assert res["confidence"] == "abstain"          # 보류로 표시한다
+
+
+def test_condition_mismatch_without_rollback_is_held(patch_primitives, monkeypatch):
+    asked = _cond_case(patch_primitives, monkeypatch, [BAD])
+    res = _run(patch_primitives, _fake_config(enable_rollback=False))["result"]
+    assert len(asked) == 1
+    assert res["confidence"] == "abstain"
+
+
 @pytest.mark.skipif(
     os.environ.get("RUN_RAG_INTEGRATION") != "1",
     reason="실기(GPU/Ollama/Gemini) 필요 — RUN_RAG_INTEGRATION=1 로 활성화",

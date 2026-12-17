@@ -386,6 +386,30 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
                                     ground=(_model_calls(m) < 4))
         return out
 
+    # ---------- rollback D: 수치·조건 불일치 → 어긋난 항목을 알려 주고 1회 재생성 (4-3) ----------
+    def regen_conditions(state: RagState) -> dict:
+        _emit("rollback", "수치·조건이 근거와 달라 다시 작성하는 중…")
+        from rag3x.answer_x import answer_text_from_pages_x
+        rr = state["retrieval"]
+        pages = state.get("budgeted_pages") or state.get("graded_pages") or rr["selected_pages"]
+        issues = list((state.get("verify") or {}).get("condition_mismatches") or [])
+        hint = ("\n\n[주의] 앞서 작성한 답변의 다음 수치·조건이 근거와 달랐다: " + "; ".join(issues)
+                + ". 수치, 단위, 이상·이하·초과·미만·이내, 기준 시점(발생·통보 등)은 근거 문구를 그대로 써라.")
+        m = metrics.current()
+        ta = time.time()
+        ans2 = answer_text_from_pages_x(state["question"] + hint, pages, backend, config)
+        metrics.record_timing("answer_regen", time.time() - ta)
+        out: dict = {"answer_regen_budget": 0,
+                     "history": [{"action": "regen_conditions", "trigger": "condition_mismatch",
+                                  "issues": issues}]}
+        if not is_abstain(ans2["final_answer"]):
+            v2 = _verify(ans2, "text", pages[0], backend, config, ground=(_model_calls(m) < 4))
+            if v2 is not None and not v2.get("condition_mismatches"):
+                out["answer"] = ans2
+                out["answer_path"] = "text"
+                out["verify"] = v2
+        return out
+
     # ---------- finalize (S8 종료) ----------
     def finalize(state: RagState) -> dict:
         rr = state.get("retrieval") or {"selected_pages": [], "selected_documents": [],
@@ -410,6 +434,10 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
             final_answer = state["answer"]["final_answer"]
             path = state.get("answer_path") or "text"
             verify = state.get("verify")
+            # 4-3: 재생성 뒤에도(또는 예산이 없어) 수치·조건이 근거와 다르면 보류로 표시한다.
+            # 화면은 단정형 대신 근거 부족 안내와 원문 페이지를 보여 준다(nodes.hedge_abstain_answer).
+            if verify and verify.get("condition_mismatches"):
+                verify = {**verify, "confidence": "abstain"}
 
         started = state.get("started_ts") or time.time()
         result = _finalize(state["question"], retr, final_answer, path, verify,
@@ -481,6 +509,9 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
         if (path == "text" and det_abstain and top >= config.rollback_rerank_tau_high
                 and state.get("answer_regen_budget", 0) > 0 and len(pages) >= 1):
             return "rollback_top1"
+        if (path == "text" and verify.get("condition_mismatches")
+                and state.get("answer_regen_budget", 0) > 0 and len(pages) >= 1):
+            return "regen_conditions"
         if (path == "text" and det_unsupported and pages[0].get("is_scanned")
                 and state.get("path_switch_budget", 0) > 0 and mc < 4):
             return "rollback_vision"
@@ -499,6 +530,7 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
         "rollback_top1": rollback_top1,
         "rollback_vision": rollback_vision,
         "rollback_ocr": rollback_ocr,
+        "regen_conditions": regen_conditions,
         "finalize": finalize,
     }
     routers = {"after_retrieve": after_retrieve, "after_grade": after_grade,

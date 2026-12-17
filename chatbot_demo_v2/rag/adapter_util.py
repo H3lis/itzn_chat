@@ -190,6 +190,7 @@ def normalize_rag_result(
             "abstain": bool(verification.get("abstain")),
             "unsupported_claims": verification.get("unsupported_claims"),
             "transcription_ocr_mismatch": verification.get("transcription_ocr_mismatch"),
+            "condition_mismatches": verification.get("condition_mismatches") or [],
         }
 
     return {
