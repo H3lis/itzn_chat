@@ -1359,6 +1359,10 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
 
         m = result.get("metrics") or {}
         ts = m.get("timings_seconds") or {}
+        # 4-4: RAG 내부 단계별 소요 시간(검색·근거 판별·생성·검증·재생성 등)을 응답 timings 에 평평하게 싣는다.
+        for step, sec in ts.items():
+            if step != "total" and isinstance(sec, (int, float)):
+                timings[f"rag_{step}_s"] = float(sec)
         _node_meta(
             {
                 "confidence": result.get("confidence"),

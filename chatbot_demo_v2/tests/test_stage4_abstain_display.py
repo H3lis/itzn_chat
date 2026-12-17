@@ -91,3 +91,26 @@ def test_보류가_아니면_그대로다(settings):
     assert out["route"] == "rag3x"
     assert ABSTAIN_BODY_NOTICE not in out["final_answer"]
     assert "Wi-Fi를 다시 연결하세요." in out["final_answer"].split("</summary>")[0]
+
+
+def test_RAG_단계별_소요시간이_응답_timings에_실린다(settings):
+    """개선계획 4-4: RAG 내부 단계 시간을 rag_<단계>_s 로 평평하게 싣는다(total 은 rag_s 와 겹쳐 뺀다)."""
+    ctx = _rag_ctx(settings, "high")
+    ctx.rag_adapter._result["metrics"] = {"timings_seconds": {"retrieve": 1.5, "grade": 0.7, "answer": 2.5,
+                                                              "verify": 0.4, "total": 5.1}}
+    out = _say(ctx, "교실 와이파이가 자꾸 끊겨요", "ab-3")
+    t = out["timings"]
+    assert (t["rag_retrieve_s"], t["rag_grade_s"], t["rag_answer_s"], t["rag_verify_s"]) == (1.5, 0.7, 2.5, 0.4)
+    assert "rag_total_s" not in t and t["rag_s"] >= 0
+
+
+def test_바깥_그래프_노드별_소요시간이_timings에_남는다(settings):
+    """개선계획 4-4: 어느 단계에서 시간이 걸렸는지 알 수 있게 노드마다 node_<이름>_s 를 남긴다."""
+    ctx = _rag_ctx(settings, "high")
+    out = _say(ctx, "교실 와이파이가 자꾸 끊겨요", "ab-4")
+    t = out["timings"]
+    for node in ("normalize_input", "scenario_matcher", "rag3x_answer", "final_formatter"):
+        assert t[f"node_{node}_s"] >= 0
+    assert t["total_s"] >= t["node_rag3x_answer_s"]
+    second = _say(ctx, "다른 질문입니다", "ab-4")         # 다음 턴은 새로 센다
+    assert second["timings"]["node_normalize_input_s"] >= 0 and second["timings"] is not t

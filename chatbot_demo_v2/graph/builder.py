@@ -103,6 +103,27 @@ def build_rag_subgraph(deps: RagDeps):
     return g.compile(name="rag_subgraph")
 
 
+def _node_timed(name: str, fn):
+    """노드 소요 시간을 timings["node_<이름>_s"] 로 남긴다(개선계획 4-4, 2026-12-17).
+
+    파일럿에서 RAG·합성 합계 14초인 턴의 total 이 353초로 찍혔는데, 바깥 그래프 노드별 시간이 없어
+    어느 단계인지 알 수 없었다. timings 는 리듀서 없는 필드라, 노드가 돌려준 timings(없으면 현재 상태의
+    것)에 이 노드 시간을 더해 돌려준다. normalize_input 이 턴마다 timings 를 비우므로 턴 사이에 섞이지 않는다.
+    """
+    import time
+
+    def wrapped(state):
+        t0 = time.time()
+        out = fn(state)
+        if isinstance(out, dict):
+            base = out["timings"] if "timings" in out else state.get("timings")
+            out = {**out, "timings": {**(base or {}), f"node_{name}_s": round(time.time() - t0, 3)}}
+        return out
+
+    wrapped.__name__ = getattr(fn, "__name__", name)
+    return wrapped
+
+
 def build_graph(ctx: Any, checkpointer: Any | None = None):
     """AppContext 로 노드를 구성하고 컴파일된 그래프를 반환한다.
 
@@ -112,7 +133,7 @@ def build_graph(ctx: Any, checkpointer: Any | None = None):
     g = StateGraph(ChatState)
 
     for name, fn in nodes.items():
-        g.add_node(name, fn)
+        g.add_node(name, _node_timed(name, fn))
 
     g.add_edge(START, "normalize_input")
     g.add_edge("normalize_input", "load_or_update_session")

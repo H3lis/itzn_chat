@@ -85,6 +85,20 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
     config = deps.config
     backend = deps.backend
 
+    # ---------- 응답 시간 예산 (개선계획 4-4, 2026-12-17) ----------
+    # 마감 시각(deadline_ts)을 롤백 판단 한 곳만 보던 것을, 추가 LLM 단계(근거 판별·CRAG·재생성·
+    # groundedness) 직전마다 본다. 남은 시간이 step_reserve_seconds 보다 적으면 그 단계를 건너뛰고
+    # 지금까지의 결과로 끝낸다. 답변 생성 전 이미 마감을 넘겼으면 답을 만들지 않고 보류로 끝낸다.
+    def _time_left(state) -> float:
+        dl = state.get("deadline_ts")
+        return float("inf") if not dl else dl - time.time()
+
+    def _reserve() -> float:
+        return float(getattr(config, "step_reserve_seconds", 20.0))
+
+    def _has_time(state) -> bool:
+        return _time_left(state) >= _reserve()
+
     # ---------- 청크 본문 조회 (supporting 축약 투입용) ----------
     def _chunk_text_map() -> dict:
         """chunk_id → 색인된 청크 본문. flat 인덱스는 이미 메모리에 로드돼 있어 비용이 없다.
@@ -202,16 +216,25 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
 
         top_score = rr.get("rerank_top_score") or 0.0
         # BGE 리랭커가 0.85 이상의 압도적 고득점인 경우, LLM 판정을 건너뛰고 1순위를 primary 로 즉시 직행 (Fast-path)
-        if top_score >= 0.85 and pages:
+        # 4-4: 남은 시간이 예약 시간보다 적어도 판정 호출 없이 같은 방식으로 넘긴다.
+        skip_for_time = not _has_time(state)
+        if (top_score >= 0.85 or skip_for_time) and pages:
             grades = ["primary"] + ["supporting"] * (len(pages) - 1)
             kept = [dict(p, _grade=g) for p, g in zip(pages, grades)]
-            _emit("grade", f"리랭커 신뢰도 우수({top_score:.3f}) — 1순위 근거로 즉시 직행")
-            return {
+            if skip_for_time:
+                _emit("grade", "응답 시간이 부족해 근거 판별을 건너뜁니다")
+            else:
+                _emit("grade", f"리랭커 신뢰도 우수({top_score:.3f}) — 1순위 근거로 즉시 직행")
+            out = {
                 "graded_pages": kept,
                 "grade_detail": [{"document_name": p.get("document_name"), "page_number": p.get("page_number"),
                                   "page_score": p.get("page_score"), "grade": g} for p, g in zip(pages, grades)],
-                "grade_raw": "fast_path_bge_high_confidence",
+                "grade_raw": "fast_path_bge_high_confidence" if not skip_for_time else "skipped_deadline",
             }
+            if skip_for_time:
+                out["history"] = [{"action": "deadline_skip", "step": "grade_evidence",
+                                   "time_left_s": round(_time_left(state), 1)}]
+            return out
 
         _emit("grade", f"찾은 근거 {len(pages)}건이 질문에 맞는지 판별하는 중…")
         grades = ["supporting"] * len(pages)
@@ -226,7 +249,9 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
             try:
                 prompt = deps.prompts.render("evidence_grader",
                                              question=state["question"], candidates=cand)
+                tg = time.time()
                 raw = backend.chat_text(prompt) or ""
+                metrics.record_timing("grade", time.time() - tg)
                 metrics.record_judge()
                 grades = _parse_grades(raw, len(pages))
             except Exception:  # noqa: BLE001 — 실패 시 전부 supporting(=기존과 유사 동작)
@@ -289,7 +314,9 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
     # ---------- crag_rewrite (S3a, 사이클) ----------
     def crag_rewrite(state: RagState) -> dict:
         _emit("crag", "근거를 못 찾아 질문을 다시 쓰는 중…")
+        tc = time.time()
         rq = rewrite_query(state["question"], backend, config)
+        metrics.record_timing("crag_rewrite", time.time() - tc)
         rr = state["retrieval"]
         return {
             "rewritten_query": rq,
@@ -331,8 +358,10 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
         _emit("verify", "답변이 근거와 맞는지 검증하는 중…")
         # 단일문서 판정도 실제 답변에 쓰인 페이지 기준으로(등급 통과분).
         used_docs = [{"document_name": d} for d in {p.get("document_name") for p in pages}]
-        ground = _decide_ground(state["answer"], path, top, used_docs, config)
+        ground = _decide_ground(state["answer"], path, top, used_docs, config) and _has_time(state)
+        tv = time.time()
         v = _verify(state["answer"], path, pages[0], backend, config, ground=ground)
+        metrics.record_timing("verify", time.time() - tv)
         return {"verify": v}
 
     # ---------- rollback A: text 빈응답/확인불가 → 1순위 페이지 단독 재시도 ----------
@@ -344,7 +373,9 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
         # 기존에는 pages[:1] 이 무관한 페이지여서 재생성이 구조적으로 더 나빠질 수밖에 없었다.
         pages = state.get("budgeted_pages") or state.get("graded_pages") or rr["selected_pages"]
         m = metrics.current()
+        tr = time.time()
         ans2 = answer_text_from_pages_x(state["question"], pages[:1], backend, config)
+        metrics.record_timing("rollback", time.time() - tr)
         out: dict = {"answer_regen_budget": 0,
                      "history": [{"action": "rollback_text_top1", "trigger": "abstain"}]}
         if not is_abstain(ans2["final_answer"]):
@@ -426,10 +457,14 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
         m = metrics.current()
         if history and m is not None:
             m.rollback_count = len([h for h in history
-                                    if not str(h.get("action", "")).startswith("crag_")])
+                                    if not str(h.get("action", "")).startswith(("crag_", "deadline_"))])
 
         if state.get("answer") is None:
             final_answer, path, verify = _NO_ANSWER, "none", None
+            # 4-4: 근거는 있었는데 마감을 넘겨 답을 만들지 않았으면 이력에 남긴다(보류 안내로 끝난다).
+            if state.get("graded_pages") and _time_left(state) <= 0:
+                history.append({"action": "deadline_stop", "step": "answer_node",
+                                "time_left_s": round(_time_left(state), 1)})
         else:
             final_answer = state["answer"]["final_answer"]
             path = state.get("answer_path") or "text"
@@ -473,7 +508,7 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
             return "grade"          # 2026-07-27: 답변 전에 근거 등급 판정을 거친다
         top = rr.get("rerank_top_score") or 0.0
         if (getattr(config, "enable_crag", False) and state.get("crag_budget", 0) > 0
-                and config.crag_retry_floor <= top < config.rerank_score_floor):
+                and config.crag_retry_floor <= top < config.rerank_score_floor and _has_time(state)):
             return "crag"
         return "no_answer"
 
@@ -486,15 +521,15 @@ def make_rag_nodes(deps: RagDeps) -> tuple[dict[str, Callable], dict[str, Callab
         """
         kept = state.get("graded_pages") or []
         if kept:
-            return "answer"
-        if getattr(config, "enable_crag", False) and state.get("crag_budget", 0) > 0:
+            return "answer" if _time_left(state) > 0 else "no_answer"   # 4-4: 마감 지났으면 생성 안 함
+        if getattr(config, "enable_crag", False) and state.get("crag_budget", 0) > 0 and _has_time(state):
             return "crag"
         return "no_answer"
 
     def after_verify(state: RagState) -> str:
         m = metrics.current()
         verify = state.get("verify")
-        if (not getattr(config, "enable_rollback", False) or time.time() >= state.get("deadline_ts", 0)
+        if (not getattr(config, "enable_rollback", False) or not _has_time(state)
                 or (m is not None and _model_calls(m) >= 5) or verify is None):
             return "done"
         rr = state["retrieval"]

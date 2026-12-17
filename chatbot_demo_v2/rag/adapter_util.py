@@ -220,10 +220,13 @@ def normalize_rag_result(
             "judge_calls": metrics.get("judge_calls"),
             "verify_calls": metrics.get("verify_calls"),
             "length_retry_count": metrics.get("length_retry_count"),
+            # 4-4: 근거 판별·검증·재생성·CRAG 등 단계별 시간을 모두 넘긴다(기존 3개 키는 늘 포함).
             "timings_seconds": {
                 "retrieve": timings.get("retrieve"),
                 "answer": timings.get("answer"),
                 "total": timings.get("total"),
+                **{k: v for k, v in timings.items()
+                   if k not in ("retrieve", "answer", "total") and isinstance(v, (int, float))},
             },
             "gemini_calls": metrics.get("gemini_calls"),
         },

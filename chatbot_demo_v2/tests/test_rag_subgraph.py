@@ -240,6 +240,37 @@ def test_condition_mismatch_without_rollback_is_held(patch_primitives, monkeypat
     assert res["confidence"] == "abstain"
 
 
+# ── 응답 시간 예산 (개선계획 4-4) ──────────────────────────────────────
+def test_deadline_passed_before_answer_ends_without_generating(patch_primitives):
+    res = _run(patch_primitives, _fake_config(deadline_seconds=0))["result"]
+    assert patch_primitives["calls"]["answer_text"] == 0
+    assert res["answer_path"] == "none"
+    actions = [h["action"] for h in res["rollback_history"]]
+    assert "deadline_skip" in actions and "deadline_stop" in actions
+
+
+def test_short_on_time_skips_extra_steps_but_answers(patch_primitives, monkeypatch):
+    asked = _cond_case(patch_primitives, monkeypatch, [BAD])
+    res = _run(patch_primitives, _fake_config(deadline_seconds=10, step_reserve_seconds=20))["result"]
+    assert len(asked) == 1                          # 재생성 없음
+    assert res["final_answer"] == "답변1"
+    assert res["confidence"] == "abstain"           # 불일치가 남아 보류 표시
+    assert any(h.get("step") == "grade_evidence" for h in res["rollback_history"])
+
+
+def test_short_on_time_skips_crag(patch_primitives):
+    patch_primitives["retrievals"] = [_rr(path="none", top=0.05), _rr(path="text", top=0.8)]
+    _run(patch_primitives, _fake_config(deadline_seconds=10, step_reserve_seconds=20))
+    assert patch_primitives["calls"]["rewrite"] == 0
+    assert patch_primitives["calls"]["retrieve"] == 1
+
+
+def test_step_timings_are_recorded(patch_primitives):
+    res = _run(patch_primitives, _fake_config())["result"]
+    ts = res["metrics"]["timings_seconds"]
+    assert {"retrieve", "answer", "verify"} <= set(ts)
+
+
 @pytest.mark.skipif(
     os.environ.get("RUN_RAG_INTEGRATION") != "1",
     reason="실기(GPU/Ollama/Gemini) 필요 — RUN_RAG_INTEGRATION=1 로 활성화",

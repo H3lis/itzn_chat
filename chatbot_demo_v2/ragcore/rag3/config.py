@@ -96,6 +96,7 @@ class Config:
     crag_retry_floor: float = 0.02
     rollback_rerank_tau_high: float = 0.5
     deadline_seconds: int = 180
+    step_reserve_seconds: float = 20.0
     verify_model: str = ""
     ollama_host: str = ""
     reranker_endpoint: str = ""
@@ -208,6 +209,7 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
         crag_retry_floor=float(raw.get("crag_retry_floor", 0.02)),
         rollback_rerank_tau_high=float(raw.get("rollback_rerank_tau_high", 0.5)),
         deadline_seconds=int(raw.get("deadline_seconds", 180)),
+        step_reserve_seconds=float(raw.get("step_reserve_seconds", 20.0)),
         verify_model=raw.get("verify_model", "") or "",
         ollama_host=str(raw.get("ollama_host", "") or ""),
         reranker_endpoint=str(raw.get("reranker_endpoint", "") or ""),

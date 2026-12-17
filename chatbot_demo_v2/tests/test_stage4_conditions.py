@@ -59,3 +59,13 @@ def test_검증_결과에_불일치가_들어가고_결정론_통과가_깨진�
                                ocr_text=None, backend=None, config=None, run_groundedness=False)
     assert out["condition_mismatches"] and out["deterministic_ok"] is False
     assert out["confidence"] == "low"
+
+
+def test_응답_정리에서_단계별_시간이_빠지지_않는다():
+    """개선계획 4-4: normalize_rag_result 가 retrieve·answer·total 외 단계 시간도 넘긴다."""
+    from chatbot_demo_v2.rag.adapter_util import normalize_rag_result
+
+    raw = {"final_answer": "답", "metrics": {"timings_seconds": {
+        "retrieve": 1.0, "grade": 0.5, "answer": 2.0, "verify": 0.3, "answer_regen": 1.1, "total": 5.0}}}
+    ts = normalize_rag_result(raw, "run", lambda item, rank: {})["metrics"]["timings_seconds"]
+    assert ts == {"retrieve": 1.0, "answer": 2.0, "total": 5.0, "grade": 0.5, "verify": 0.3, "answer_regen": 1.1}
