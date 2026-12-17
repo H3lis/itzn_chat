@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    parser.add_argument("--ollama-port", type=int, default=11434, help="Loopback Ollama port")
     parser.add_argument("--ollama-timeout", type=int, default=1800, help="Per-call timeout in seconds")
     parser.add_argument("--pdfplumber", action="store_true", help="Explicitly label a test_2 parser sensitivity run")
     args = parser.parse_args()
@@ -49,8 +50,10 @@ def main():
         parser.error("--limit must be between 1 and 100")
     if args.ollama_timeout <= 0:
         parser.error("--ollama-timeout must be positive")
+    if not 1 <= args.ollama_port <= 65535:
+        parser.error("--ollama-port must be between 1 and 65535")
 
-    os.environ["OLLAMA_HOST"] = "http://127.0.0.1:11434"
+    os.environ["OLLAMA_HOST"] = f"http://127.0.0.1:{args.ollama_port}"
     os.environ["ANONYMIZED_TELEMETRY"] = "false"
     source = ROOT / args.version
     sys.path.insert(0, str(source / "코드"))
