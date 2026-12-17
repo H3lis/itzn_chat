@@ -67,6 +67,22 @@ def select_after_grader(state: ChatState, *, web_enabled: bool = False) -> str:
     return "final_formatter"
 
 
+# 2026-12-17: 문서의 구체 값(수치·열거·특정 문서 내용)을 묻는 질문. FAQ 점수가 되묻기 구간이어도 FAQ 후보를
+# 고르게 하지 않고 문서 검색으로 먼저 보낸다. 본시험 되묻기 ON 에서 DS-5A 문서 질문 4개가 되묻기로 빠졌고
+# (OFF 에서는 같은 질문이 문서 검색으로 가서 답했다), 그중 "몇 비트", "어디어디", "체크리스트에서" 가 이 신호다.
+# '각각'은 넣지 않는다 — "PoE스위치랑 집선스위치는 각각 무슨 일을…" 같은 FAQ 질문까지 돌렸다.
+SPECIFIC_DOC_Q_RE = re.compile(
+    r"몇\s*(?:비트|%|퍼센트|개|대|명|곳|년|개월|일|시간|분|초|m|미터|km|MB|GB|TB|Mbps|Gbps|기가|메가|배|회|번째|단계|"
+    r"계위|구간|회선|원)"
+    r"|얼마|범위|비율|어디어디|무엇무엇|누구누구"
+    r"|(?:가이드라인|가이드|매뉴얼|지침|안내서|보고서|체크리스트|문서|자료|표)\s*(?:에서|에\s*(?:나온|나오는|있는|따르면))")
+
+
+def is_specific_doc_question(text: str | None) -> bool:
+    """문서의 구체 값(수치·범위·열거) 또는 특정 문서 내용을 묻는 질문인가."""
+    return bool(text and SPECIFIC_DOC_Q_RE.search(text))
+
+
 def decide_route(state: ChatState, *, clarify_enabled: bool = False,
                  clarify_min_score: float = 0.75) -> tuple[str, str]:
     """route_decider 의 핵심 결정(테스트 용이하도록 분리).
@@ -98,6 +114,9 @@ def decide_route(state: ChatState, *, clarify_enabled: bool = False,
     if (match.get("scale") or "fuzz") == "fuzz":
         clarify_min_score = max(clarify_min_score, 0.75)
     if clarify_enabled and best >= clarify_min_score:
+        q_text = state.get("user_input") or state.get("normalized_question") or ""
+        if is_specific_doc_question(q_text):
+            return "rag3x", (f"구체 값·문서 내용 질문(best={round(best, 3)}) → 되묻기 대신 문서 검색")
         if decision == "reject_ambiguous":
             return "clarify", (f"애매 매칭(best={round(best, 3)}, "
                                f"margin={match.get('margin_observed')}) → 되묻기")

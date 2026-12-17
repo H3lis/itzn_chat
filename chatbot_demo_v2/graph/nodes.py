@@ -1185,6 +1185,7 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
         return {
             "route": route,
             "route_reason": reason,
+            "clarify_bypassed": "되묻기 대신 문서 검색" in reason,
             "pending_clarify_candidates": [],
             "trace": _trace(state, "route_decider", f"route={route} ({reason})"),
         }
@@ -2062,7 +2063,8 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                             continue
                         buttons.append({"faq_id": c["faq_id"], "question": c["question"], "score": None})
         elif route in ("rag3x", "web_search") and not is_simple_fact:
-            if route == "rag3x" and not settings.clarify_enabled:
+            # 되묻기를 건너뛰고 문서 검색으로 보낸 구체 값 질문도, 고를 기회가 없었던 FAQ 후보를 버튼으로 남긴다.
+            if route == "rag3x" and (not settings.clarify_enabled or state.get("clarify_bypassed")):
                 buttons = _similar_faq_buttons(_get_matcher(), norm_q, match, settings, seen_fids)
             for opt in _llm_followup_options(ans_for_dedup):
                 if len(buttons) >= 2:

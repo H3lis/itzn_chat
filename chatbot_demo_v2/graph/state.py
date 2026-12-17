@@ -59,6 +59,7 @@ class ChatState(TypedDict, total=False):
     # --- 라우팅(per-turn) ---
     route: Optional[str]           # "scenario" | "faq" | "clarify" | "rag3x" | "web_search" | "abstain"
     route_reason: Optional[str]
+    clarify_bypassed: bool                     # 구체 값 질문이라 되묻기 구간에서 문서 검색으로 보냈다(2026-12-17)
 
     # --- 결과(per-turn) ---
     rag_result: Optional[dict]
@@ -109,6 +110,7 @@ def new_turn_defaults() -> dict:
         "clarify": None,
         "route": None,
         "route_reason": None,
+        "clarify_bypassed": False,
         "rag_result": None,
         "web_result": None,
         "final_answer": None,
