@@ -1,0 +1,2704 @@
+[
+ {
+  "session_id": "MT_DS1A_001",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "스쿨넷 회선 새로 신청하면 개통까지 보통 며칠이나 걸려요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:45",
+  "best": 0.548,
+  "second": 0.187,
+  "cands": [
+   "스쿨넷:45",
+   "스쿨넷:40"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1A_002",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "스쿨넷 요금을 지로 말고 다른 방법으로 내고 싶은데 어디에 물어봐요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:8",
+  "best": 0.137,
+  "second": 0.123,
+  "cands": [
+   "스쿨넷:8",
+   "스쿨넷:22"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1A_003",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "스쿨넷 기술지원 받으려면 몇 번으로 전화하면 되나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:8",
+  "best": 0.375,
+  "second": 0.105,
+  "cands": [
+   "스쿨넷:8",
+   "스쿨넷:53"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1A_004",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "PoE 802.3at랑 802.3af는 무슨 차이예요?",
+  "decision": "accept",
+  "matched": "무선망:58",
+  "best": 1.0,
+  "second": 0.001,
+  "cands": [
+   "무선망:58",
+   "무선망:55"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_005",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "PoE로 AP 연결할 때 케이블은 최대 몇 m까지 써도 되나요?",
+  "decision": "accept",
+  "matched": "무선망:55",
+  "best": 0.995,
+  "second": 0.01,
+  "cands": [
+   "무선망:55",
+   "무선망:52"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_006",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "스위치 로그에 GBIC 에러가 떴는데 무슨 뜻이에요?",
+  "decision": "accept",
+  "matched": "무선망:62",
+  "best": 0.995,
+  "second": 0.002,
+  "cands": [
+   "무선망:62",
+   "학내망:26"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_007",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "네트워크 루핑이 무슨 뜻이에요?",
+  "decision": "accept",
+  "matched": "무선망:78",
+  "best": 1.0,
+  "second": 0.001,
+  "cands": [
+   "무선망:78",
+   "무선망:79"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_008",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "복도를 걸어가는데 무선랜이 잠깐 끊겼다가 다시 붙어요. 이건 뭔가요?",
+  "decision": "reject_ambiguous",
+  "matched": "무선망:43",
+  "best": 0.962,
+  "second": 0.771,
+  "cands": [
+   "무선망:43",
+   "스쿨넷:34"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1A_009",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "신청서 화면에 나오는 배정번호는 무슨 뜻이에요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:44",
+  "best": 1.0,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:44",
+   "유무선통합관제:23"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_010",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "인터넷 회선 신청할 때 제공사업자는 우리가 고를 수 있나요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:49",
+  "best": 1.0,
+  "second": 0.007,
+  "cands": [
+   "유무선통합관제:49",
+   "스쿨넷:43"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_011",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "통합관제 학교통신망자료 게시판에 파일은 몇 개까지, 몇 MB까지 올릴 수 있어요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:30",
+  "best": 0.982,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:30",
+   "유무선통합관제:23"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_012",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "MDF랑 IDF가 무슨 뜻이에요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:21",
+  "best": 0.765,
+  "second": 0.001,
+  "cands": [
+   "학내망:21",
+   "유무선통합관제:24"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1A_013",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "중학교 교실 하나에는 랜 회선이 몇 개 이상 들어와야 하나요?",
+  "decision": "accept",
+  "matched": "학내망:46",
+  "best": 0.997,
+  "second": 0.04,
+  "cands": [
+   "학내망:46",
+   "스쿨넷:15"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_014",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "스쿨넷은 어느 통신사들이 제공하나요?",
+  "decision": "accept",
+  "matched": "스쿨넷:6",
+  "best": 1.0,
+  "second": 0.401,
+  "cands": [
+   "스쿨넷:6",
+   "스쿨넷:4"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1A_015",
+  "group": "DS-1A",
+  "turn": 1,
+  "normalized": "대시보드에 있는 10G 방화벽 항목은 무슨 뜻이에요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:28",
+  "best": 0.999,
+  "second": 0.002,
+  "cands": [
+   "유무선통합관제:28",
+   "스쿨넷:25"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_001",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "학생이 개인 폰으로 학교 무선랜에 계속 붙어 있는데 관리자 화면에서 끊어 버릴 수 있어요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:14",
+  "best": 1.0,
+  "second": 0.003,
+  "cands": [
+   "유무선통합관제:14",
+   "학내망:45"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_002",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "AP 고장으로 현장접수를 넣었는데 지금 어디까지 처리됐는지 보려면 어떻게 해요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:18",
+  "best": 1.0,
+  "second": 0.026,
+  "cands": [
+   "유무선통합관제:18",
+   "유무선통합관제:9"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_003",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "작년에 우리 학교 무선 속도를 쟀던 기록을 다시 보고 싶어요.",
+  "decision": "accept",
+  "matched": "유무선통합관제:33",
+  "best": 0.967,
+  "second": 0.528,
+  "cands": [
+   "유무선통합관제:33",
+   "유무선통합관제:37"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_004",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "신청 완료 메일을 받는 학교 대표 이메일 주소를 바꾸려면 어떻게 하나요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:45",
+  "best": 1.0,
+  "second": 0.005,
+  "cands": [
+   "유무선통합관제:45",
+   "스쿨넷:49"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_005",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "새 학기에 인터넷 회선을 하나 더 늘리려고 하는데 신청 절차가 어떻게 되나요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:40",
+  "best": 1.0,
+  "second": 0.715,
+  "cands": [
+   "유무선통합관제:40",
+   "스쿨넷:38"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_006",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "지금 쓰는 회선이 몇 개인지, 언제 개통됐는지 확인하는 방법 알려주세요.",
+  "decision": "accept",
+  "matched": "유무선통합관제:39",
+  "best": 1.0,
+  "second": 0.625,
+  "cands": [
+   "유무선통합관제:39",
+   "유무선통합관제:37"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_007",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "교실 PC에 IP가 제대로 잡혔는지 직접 확인해 보고 싶어요.",
+  "decision": "reject_ambiguous",
+  "matched": "학내망:27",
+  "best": 0.999,
+  "second": 0.991,
+  "cands": [
+   "학내망:27",
+   "유무선통합관제:37"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1B_008",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "교무실 컴퓨터에 이상한 창이 계속 뜨고 느려졌어요. 바이러스 같은데 어떻게 해야 해요?",
+  "decision": "accept",
+  "matched": "학내망:44",
+  "best": 0.992,
+  "second": 0.007,
+  "cands": [
+   "학내망:44",
+   "학내망:2"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_009",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "UTP케이블을 꽂았는데도 '네트워크 케이블이 연결되지 않음'이라고 나와요.",
+  "decision": "accept",
+  "matched": "학내망:4",
+  "best": 0.992,
+  "second": 0.62,
+  "cands": [
+   "학내망:4",
+   "무선망:41"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS1B_010",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "다른 사이트는 다 되는데 수업 자료 사이트 하나만 안 열려요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:6",
+  "best": 0.494,
+  "second": 0.104,
+  "cands": [
+   "학내망:6",
+   "무선망:14"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1B_011",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "아이패드로 학교 무선랜에 연결하는 순서를 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "무선망:9",
+  "best": 0.259,
+  "second": 0.06,
+  "cands": [
+   "무선망:9",
+   "무선망:10"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS1B_012",
+  "group": "DS-1B",
+  "turn": 1,
+  "normalized": "새로 들어온 전자칠판이 학교 무선랜에 안 붙어요.",
+  "decision": "accept",
+  "matched": "무선망:36",
+  "best": 0.996,
+  "second": 0.775,
+  "cands": [
+   "무선망:36",
+   "무선망:8"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_001",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "곧 수업 들어가야 하는데 교실 기계가 갑자기 먹통이 됐어요ㅠ 급하게 어떻게 하죠",
+  "decision": "accept",
+  "matched": "학내망:33",
+  "best": 0.994,
+  "second": 0.753,
+  "cands": [
+   "학내망:33",
+   "학내망:2"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_002",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "방학 내내 꺼놨던 장비들 개학날 다시 켜면 그냥 바로 되는 거죠?",
+  "decision": "accept",
+  "matched": "학내망:50",
+  "best": 1.0,
+  "second": 0.012,
+  "cands": [
+   "학내망:50",
+   "학내망:33"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_003",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "유지보수업체 부르는 데랑 스쿨넷 센터랑 뭐가 다른 거예요?",
+  "decision": "accept",
+  "matched": "스쿨넷:10",
+  "best": 0.999,
+  "second": 0.025,
+  "cands": [
+   "스쿨넷:10",
+   "스쿨넷:39"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_004",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "교무실 컴으로 애들 쓰는 무선랜 같이 좀 쓰면 안 되나요?",
+  "decision": "accept",
+  "matched": "학내망:42",
+  "best": 0.999,
+  "second": 0.55,
+  "cands": [
+   "학내망:42",
+   "무선망:34"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_005",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "애들한테 무선랜 비밀번호 그냥 알려줘도 괜찮은 거예요?",
+  "decision": "accept",
+  "matched": "학내망:43",
+  "best": 0.998,
+  "second": 0.002,
+  "cands": [
+   "학내망:43",
+   "유무선통합관제:12"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_006",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "제공사업자가 수업 한창일 때 점검한다고 인터넷을 끊어 버렸어요",
+  "decision": "accept",
+  "matched": "스쿨넷:20",
+  "best": 0.999,
+  "second": 0.97,
+  "cands": [
+   "스쿨넷:20",
+   "학내망:10"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_007",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "우리반만 유독 전체적으로 다 느린 것 같은데 왜 그런 걸까요?",
+  "decision": "reject_ambiguous",
+  "matched": "무선망:77",
+  "best": 0.983,
+  "second": 0.957,
+  "cands": [
+   "무선망:77",
+   "스쿨넷:12"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS2A_008",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "스위치를 그냥 캐비닛 위에 올려놔도 별문제 없죠?",
+  "decision": "accept",
+  "matched": "학내망:39",
+  "best": 0.911,
+  "second": 0.0,
+  "cands": [
+   "학내망:39",
+   "무선망:51"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_009",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "뭐 하나만 안 돼도 일단 업체부터 부르면 되는 건가요?",
+  "decision": "accept",
+  "matched": "무선망:38",
+  "best": 0.998,
+  "second": 0.034,
+  "cands": [
+   "무선망:38",
+   "학내망:48"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2A_010",
+  "group": "DS-2A",
+  "turn": 1,
+  "normalized": "제공사업자 바뀐다던데 한동안 인터넷이 좀 불안할 수도 있는 거예요?",
+  "decision": "accept",
+  "matched": "스쿨넷:30",
+  "best": 1.0,
+  "second": 0.483,
+  "cands": [
+   "스쿨넷:30",
+   "학내망:11"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_001",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "본관이랑별관 사이는 무슨 케이블로 연결돼있어요?",
+  "decision": "accept",
+  "matched": "학내망:24",
+  "best": 0.827,
+  "second": 0.001,
+  "cands": [
+   "학내망:24",
+   "무선망:65"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_002",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "PoE스위치랑 집선스위치는 각각 무슨 일을 하는거예요?",
+  "decision": "reject_low_score",
+  "matched": "무선망:26",
+  "best": 0.759,
+  "second": 0.047,
+  "cands": [
+   "무선망:26",
+   "학내망:22"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS2B_003",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "케이블마다 붙어있는 색깔이랑 라벨은 무슨 의미예요?",
+  "decision": "accept",
+  "matched": "학내망:38",
+  "best": 1.0,
+  "second": 0.0,
+  "cands": [
+   "학내망:38",
+   "무선망:53"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_004",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "DNS서버주소를 수동으로 넣어서 써도 되나요?",
+  "decision": "accept",
+  "matched": "무선망:74",
+  "best": 1.0,
+  "second": 0.005,
+  "cands": [
+   "무선망:74",
+   "학내망:29"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_005",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "교실용도를 바꿨는데 네트워크쪽에도 따로 알려야 하나요?",
+  "decision": "accept",
+  "matched": "학내망:40",
+  "best": 1.0,
+  "second": 0.009,
+  "cands": [
+   "학내망:40",
+   "학내망:29"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_006",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "단자함안에 광케이블이 꺾여있던데 괜찮은건가요?",
+  "decision": "accept",
+  "matched": "무선망:65",
+  "best": 0.999,
+  "second": 0.597,
+  "cands": [
+   "무선망:65",
+   "무선망:60"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_007",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "AP를 공장초기화해버려도 상관없나요?",
+  "decision": "accept",
+  "matched": "무선망:47",
+  "best": 0.999,
+  "second": 0.054,
+  "cands": [
+   "무선망:47",
+   "무선망:84"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_008",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "학내망구성도는 봐두면 도움이 되나요?",
+  "decision": "accept",
+  "matched": "학내망:51",
+  "best": 1.0,
+  "second": 0.002,
+  "cands": [
+   "학내망:51",
+   "학내망:47"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_009",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "천장안에 매립배선할때 주의할점이 뭐예요?",
+  "decision": "accept",
+  "matched": "무선망:68",
+  "best": 1.0,
+  "second": 0.001,
+  "cands": [
+   "무선망:68",
+   "무선망:64"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2B_010",
+  "group": "DS-2B",
+  "turn": 1,
+  "normalized": "여러학교를 한번에 신청하는 양식이 따로 있나요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:43",
+  "best": 1.0,
+  "second": 0.002,
+  "cands": [
+   "유무선통합관제:43",
+   "유무선통합관제:38"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_001",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "ping이 안 됀다는데 무슨 으미이고 어떠케 해요?",
+  "decision": "accept",
+  "matched": "학내망:35",
+  "best": 1.0,
+  "second": 0.187,
+  "cands": [
+   "학내망:35",
+   "학내망:28"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_002",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "케이블 배선할 때 세게 땅기면 안 대나요?",
+  "decision": "accept",
+  "matched": "무선망:64",
+  "best": 0.996,
+  "second": 0.002,
+  "cands": [
+   "무선망:64",
+   "무선망:68"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_003",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "AP 이름이나 IP로 검샋해서 찾고 싶어요",
+  "decision": "accept",
+  "matched": "유무선통합관제:16",
+  "best": 1.0,
+  "second": 0.002,
+  "cands": [
+   "유무선통합관제:16",
+   "유무선통합관제:9"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_004",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "자주 뭍는 질문은 어디서 찾아볼 수 잇나요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:31",
+  "best": 1.0,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:31",
+   "유무선통합관제:29"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_005",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "비행기모드 껏다 키면 왜 해곃되는 경우가 많아요?",
+  "decision": "accept",
+  "matched": "무선망:44",
+  "best": 1.0,
+  "second": 0.0,
+  "cands": [
+   "무선망:44",
+   "스쿨넷:35"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_006",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "랜 케이블 피볶이 벗겨졌는데 그냥 써도 돼나요?",
+  "decision": "accept",
+  "matched": "무선망:60",
+  "best": 1.0,
+  "second": 0.002,
+  "cands": [
+   "무선망:60",
+   "무선망:64"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_007",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "다 쓰고 나서 로그아웃은 어떠게 해요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:36",
+  "best": 0.999,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:36",
+   "유무선통합관제:42"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_008",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "STP 케이블이랑 UTP 케이블 차이가 머에요?",
+  "decision": "accept",
+  "matched": "무선망:66",
+  "best": 1.0,
+  "second": 0.003,
+  "cands": [
+   "무선망:66",
+   "학내망:23"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_009",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "크롬북에서 무선랜 연결이 안대요",
+  "decision": "accept",
+  "matched": "무선망:12",
+  "best": 0.999,
+  "second": 0.863,
+  "cands": [
+   "무선망:12",
+   "무선망:42"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2C_010",
+  "group": "DS-2C",
+  "turn": 1,
+  "normalized": "보안을 갛화하면 오히려 인터넷이 불안젇해질 수도 있나요?",
+  "decision": "accept",
+  "matched": "스쿨넷:36",
+  "best": 1.0,
+  "second": 0.009,
+  "cands": [
+   "스쿨넷:36",
+   "스쿨넷:35"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_001",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "트래픽 과부하 걸린 단말 어케 찾음?",
+  "decision": "accept",
+  "matched": "무선망:73",
+  "best": 1.0,
+  "second": 0.0,
+  "cands": [
+   "무선망:73",
+   "학내망:8"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_002",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "2.4기가랑 5기가 중에 머 써야됨?",
+  "decision": "accept",
+  "matched": "무선망:45",
+  "best": 1.0,
+  "second": 0.1,
+  "cands": [
+   "무선망:45",
+   "무선망:20"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_003",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "예전에 폰 하나 강퇴시킨 기록 어디서 봄?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:15",
+  "best": 0.335,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:15",
+   "유무선통합관제:18"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS2D_004",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "탭 화면 교실 티비에 띄우려는데 와파 꼭 필요함?",
+  "decision": "accept",
+  "matched": "무선망:35",
+  "best": 0.859,
+  "second": 0.001,
+  "cands": [
+   "무선망:35",
+   "학내망:16"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_005",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "AP에 붙은 단말 없다고 뜨는데 원래 이럼?",
+  "decision": "accept",
+  "matched": "유무선통합관제:17",
+  "best": 1.0,
+  "second": 0.005,
+  "cands": [
+   "유무선통합관제:17",
+   "무선망:61"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_006",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "다이렉트선이랑 크로스선 중 뭐 씀?",
+  "decision": "accept",
+  "matched": "무선망:63",
+  "best": 1.0,
+  "second": 0.002,
+  "cands": [
+   "무선망:63",
+   "학내망:23"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_007",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "스위치 루핑 방지 설정 되어있음?",
+  "decision": "accept",
+  "matched": "무선망:79",
+  "best": 0.999,
+  "second": 0.001,
+  "cands": [
+   "무선망:79",
+   "무선망:78"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_008",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "현접 특정 날짜 범위로만 보고 싶은데 어케함?",
+  "decision": "accept",
+  "matched": "유무선통합관제:21",
+  "best": 0.997,
+  "second": 0.012,
+  "cands": [
+   "유무선통합관제:21",
+   "유무선통합관제:20"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_009",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "정기점검때 젤 중요하게 보는게 머임?",
+  "decision": "accept",
+  "matched": "무선망:85",
+  "best": 1.0,
+  "second": 0.001,
+  "cands": [
+   "무선망:85",
+   "무선망:80"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS2D_010",
+  "group": "DS-2D",
+  "turn": 1,
+  "normalized": "홈화면서 매뉴얼 다운 어딧어요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:32",
+  "best": 0.993,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:32",
+   "유무선통합관제:48"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3A_001",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "회선 신청 관련해서 하나 여쭤볼게요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:43",
+  "best": 0.304,
+  "second": 0.189,
+  "cands": [
+   "스쿨넷:43",
+   "스쿨넷:38"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3A_002",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "엑셀로 좀 뽑고 싶어요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:20",
+  "best": 0.687,
+  "second": 0.09,
+  "cands": [
+   "유무선통합관제:20",
+   "유무선통합관제:42"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": true,
+  "clarify_unrelated": [
+   "유무선통합관제:42"
+  ]
+ },
+ {
+  "session_id": "MT_DS3A_003",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "공지사항은 어디서 봐요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:29",
+  "best": 0.996,
+  "second": 0.08,
+  "cands": [
+   "유무선통합관제:29",
+   "유무선통합관제:31"
+  ],
+  "pred_route": "faq",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3A_004",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "케이블 쪽 문제인 것 같아요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:12",
+  "best": 0.391,
+  "second": 0.005,
+  "cands": [
+   "스쿨넷:12",
+   "무선망:65"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": false,
+  "clarify_unrelated": [
+   "스쿨넷:12"
+  ]
+ },
+ {
+  "session_id": "MT_DS3A_005",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "담당자 정보를 바꾸고 싶어요.",
+  "decision": "accept",
+  "matched": "유무선통합관제:46",
+  "best": 0.994,
+  "second": 0.039,
+  "cands": [
+   "유무선통합관제:46",
+   "유무선통합관제:45"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3A_006",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "장애 보상은 어떻게 되나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:19",
+  "best": 0.201,
+  "second": 0.003,
+  "cands": [
+   "스쿨넷:19",
+   "무선망:83"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3A_007",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "대시보드에 뜨는 숫자가 무슨 뜻인지 모르겠어요.",
+  "decision": "accept",
+  "matched": "유무선통합관제:24",
+  "best": 0.827,
+  "second": 0.26,
+  "cands": [
+   "유무선통합관제:24",
+   "유무선통합관제:28"
+  ],
+  "pred_route": "faq",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3A_008",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "정보통신실 관련해서 물어볼게 있어요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:36",
+  "best": 0.006,
+  "second": 0.001,
+  "cands": [
+   "학내망:36",
+   "유무선통합관제:30"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3A_009",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "제공사업자가 바뀐다고 연락이 왔어요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:30",
+  "best": 0.001,
+  "second": 0.0,
+  "cands": [
+   "스쿨넷:30",
+   "스쿨넷:29"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3A_010",
+  "group": "DS-3A",
+  "turn": 1,
+  "normalized": "유해 사이트 관련 문의예요.",
+  "decision": "reject_low_score",
+  "matched": "무선망:70",
+  "best": 0.057,
+  "second": 0.001,
+  "cands": [
+   "무선망:70",
+   "학내망:6"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3B_001",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "해지하고 싶어요.",
+  "decision": "reject_ambiguous",
+  "matched": "유무선통합관제:42",
+  "best": 0.961,
+  "second": 0.714,
+  "cands": [
+   "유무선통합관제:42",
+   "스쿨넷:42"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": true,
+  "clarify_unrelated": []
+ },
+ {
+  "session_id": "MT_DS3B_002",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "PoE 관련해서 궁금한 게 있어요.",
+  "decision": "reject_low_score",
+  "matched": "무선망:49",
+  "best": 0.618,
+  "second": 0.373,
+  "cands": [
+   "무선망:49",
+   "유무선통합관제:22"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": true,
+  "clarify_unrelated": []
+ },
+ {
+  "session_id": "MT_DS3B_003",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "측정 보고서를 보고 싶어요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:34",
+  "best": 0.148,
+  "second": 0.087,
+  "cands": [
+   "유무선통합관제:34",
+   "유무선통합관제:21"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3B_004",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "IP 때문에 문제가 생긴 것 같아요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:26",
+  "best": 0.67,
+  "second": 0.003,
+  "cands": [
+   "학내망:26",
+   "무선망:14"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": true,
+  "clarify_unrelated": [
+   "무선망:14"
+  ]
+ },
+ {
+  "session_id": "MT_DS3B_005",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "현장접수 관련해서요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:18",
+  "best": 0.051,
+  "second": 0.046,
+  "cands": [
+   "유무선통합관제:18",
+   "유무선통합관제:21"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3B_006",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "UTP케이블 종류가 궁금해요.",
+  "decision": "reject_low_score",
+  "matched": "무선망:66",
+  "best": 0.192,
+  "second": 0.155,
+  "cands": [
+   "무선망:66",
+   "학내망:23"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3B_007",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "케이블 정리는 어떻게 해야 돼요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:49",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "학내망:49",
+   "무선망:64"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3B_008",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "스위치에 문제가 있는 것 같아요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:22",
+  "best": 0.043,
+  "second": 0.03,
+  "cands": [
+   "학내망:22",
+   "스쿨넷:12"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3B_009",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "증속하고 싶어요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:41",
+  "best": 0.306,
+  "second": 0.25,
+  "cands": [
+   "유무선통합관제:41",
+   "스쿨넷:38"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3B_010",
+  "group": "DS-3B",
+  "turn": 1,
+  "normalized": "측정 앱 관련해서 물어볼게요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:12",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "학내망:12",
+   "무선망:24"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_001",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "SSID가 좀 이상해요.",
+  "decision": "reject_low_score",
+  "matched": "무선망:6",
+  "best": 0.108,
+  "second": 0.051,
+  "cands": [
+   "무선망:6",
+   "유무선통합관제:13"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_001",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "목록에 SSID가 너무 많이 떠서 어떤 게 우리 학교 건지 모르겠어요.",
+  "decision": "accept",
+  "matched": "무선망:6",
+  "best": 1.0,
+  "second": 0.38,
+  "cands": [
+   "무선망:6",
+   "무선망:8"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_002",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "단말이 자꾸 끊겨요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:34",
+  "best": 0.652,
+  "second": 0.479,
+  "cands": [
+   "스쿨넷:34",
+   "학내망:10"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": true,
+  "clarify_unrelated": []
+ },
+ {
+  "session_id": "MT_DS3C_002",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "다른 단말은 괜찮은데 제 단말 한 대만 무선랜이 계속 끊어져요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:34",
+  "best": 0.684,
+  "second": 0.641,
+  "cands": [
+   "스쿨넷:34",
+   "학내망:10"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_003",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "보안이 걱정돼요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:36",
+  "best": 0.05,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:36",
+   "무선망:75"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_003",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "인터넷전화가 교사망에 같이 물려 있다던데 이거 괜찮은 건가요?",
+  "decision": "accept",
+  "matched": "학내망:45",
+  "best": 1.0,
+  "second": 0.008,
+  "cands": [
+   "학내망:45",
+   "학내망:42"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_004",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "선생님 컴퓨터로 무선랜 쓰는 거 문의요.",
+  "decision": "accept",
+  "matched": "무선망:34",
+  "best": 0.858,
+  "second": 0.096,
+  "cands": [
+   "무선망:34",
+   "무선망:11"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_004",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "유선만 되는 교사용 PC인데 여기서도 무선랜을 쓸 수 있는 방법이 있을까요?",
+  "decision": "accept",
+  "matched": "무선망:34",
+  "best": 1.0,
+  "second": 0.221,
+  "cands": [
+   "무선망:34",
+   "무선망:11"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_005",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "요금 문의할게요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:52",
+  "best": 0.728,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:52",
+   "스쿨넷:23"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": true,
+  "clarify_unrelated": []
+ },
+ {
+  "session_id": "MT_DS3C_005",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "시골 학교라 그런지 인터넷 요금이 도시보다 더 나오는 것 같아서요.",
+  "decision": "accept",
+  "matched": "스쿨넷:23",
+  "best": 0.971,
+  "second": 0.022,
+  "cands": [
+   "스쿨넷:23",
+   "학내망:16"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_006",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "AP 상태를 보고 싶어요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:16",
+  "best": 0.588,
+  "second": 0.415,
+  "cands": [
+   "유무선통합관제:16",
+   "유무선통합관제:9"
+  ],
+  "pred_route": "clarify",
+  "route_ok": true,
+  "clarify_required_ok": true,
+  "clarify_unrelated": [
+   "유무선통합관제:16"
+  ]
+ },
+ {
+  "session_id": "MT_DS3C_006",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "AP 불이 빨간색으로 깜빡깜빡해요.",
+  "decision": "accept",
+  "matched": "무선망:48",
+  "best": 0.997,
+  "second": 0.674,
+  "cands": [
+   "무선망:48",
+   "무선망:15"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_007",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "느린 거 기록 남기는 거요.",
+  "decision": "accept",
+  "matched": "스쿨넷:33",
+  "best": 0.887,
+  "second": 0.1,
+  "cands": [
+   "스쿨넷:33",
+   "유무선통합관제:33"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_007",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "교육청에 증속 요청하려고 하는데 느렸던 걸 어떻게 적어 두면 도움이 되나요?",
+  "decision": "accept",
+  "matched": "스쿨넷:33",
+  "best": 0.986,
+  "second": 0.007,
+  "cands": [
+   "스쿨넷:33",
+   "스쿨넷:11"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_008",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "장비 위치 문의예요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:18",
+  "best": 0.005,
+  "second": 0.001,
+  "cands": [
+   "유무선통합관제:18",
+   "학내망:39"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_008",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "교실 AP를 칠판 반대쪽으로 옮겨 달고 싶어서요.",
+  "decision": "reject_low_score",
+  "matched": "무선망:84",
+  "best": 0.695,
+  "second": 0.022,
+  "cands": [
+   "무선망:84",
+   "무선망:86"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_009",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "방화벽 관련 질문이요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:19",
+  "best": 0.133,
+  "second": 0.008,
+  "cands": [
+   "학내망:19",
+   "무선망:79"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_009",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "학교 방화벽에 스쿨넷 회선은 어떤 식으로 연결되는 건지 알고 싶어요.",
+  "decision": "accept",
+  "matched": "스쿨넷:28",
+  "best": 1.0,
+  "second": 0.983,
+  "cands": [
+   "스쿨넷:28",
+   "스쿨넷:3"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS3C_010",
+  "group": "DS-3C",
+  "turn": 1,
+  "normalized": "DR 서비스가 뭔지 궁금해요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:21",
+  "best": 0.012,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:21",
+   "스쿨넷:39"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS3C_010",
+  "group": "DS-3C",
+  "turn": 2,
+  "normalized": "재해복구 서비스는 학교에서 따로 챙겨야 하는 건가요?",
+  "decision": "accept",
+  "matched": "스쿨넷:21",
+  "best": 0.985,
+  "second": 0.008,
+  "cands": [
+   "스쿨넷:21",
+   "학내망:49"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_001",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "현장접수 상태에 '조치중', '조치완료'가 있던데 차이가 뭐예요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:19",
+  "best": 1.0,
+  "second": 0.017,
+  "cands": [
+   "유무선통합관제:19",
+   "유무선통합관제:18"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_002",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "IP 충돌이 났다는 메시지가 떠요.",
+  "decision": "accept",
+  "matched": "학내망:26",
+  "best": 1.0,
+  "second": 0.094,
+  "cands": [
+   "학내망:26",
+   "무선망:41"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_003",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "천장 AP를 만져 보니 엄청 뜨거워요. 괜찮은 건가요?",
+  "decision": "accept",
+  "matched": "무선망:57",
+  "best": 0.982,
+  "second": 0.001,
+  "cands": [
+   "무선망:57",
+   "무선망:25"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_004",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "제공사업자 장애가 나면 얼마나 빨리 알려주고 고쳐 주나요?",
+  "decision": "accept",
+  "matched": "스쿨넷:18",
+  "best": 1.0,
+  "second": 0.503,
+  "cands": [
+   "스쿨넷:18",
+   "무선망:83"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_005",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "정보통신실에 아무나 들어가도 되나요?",
+  "decision": "accept",
+  "matched": "학내망:36",
+  "best": 1.0,
+  "second": 0.002,
+  "cands": [
+   "학내망:36",
+   "학내망:42"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_006",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "AP가 정확히 뭐예요? 집에 있는 공유기랑 같은 거예요?",
+  "decision": "accept",
+  "matched": "무선망:24",
+  "best": 1.0,
+  "second": 0.045,
+  "cands": [
+   "무선망:24",
+   "무선망:25"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_007",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "옛날 컴퓨터실이라 그런지 인터넷이 유난히 느려요.",
+  "decision": "accept",
+  "matched": "학내망:9",
+  "best": 0.999,
+  "second": 0.966,
+  "cands": [
+   "학내망:9",
+   "학내망:11"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_008",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "통합관제의 PoE 현황 메뉴에서는 뭘 볼 수 있나요?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:22",
+  "best": 0.496,
+  "second": 0.101,
+  "cands": [
+   "유무선통합관제:22",
+   "유무선통합관제:23"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS4A_009",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "교실에 개인 공유기를 몰래 달아 놓으면 어떻게 돼요?",
+  "decision": "accept",
+  "matched": "무선망:69",
+  "best": 0.985,
+  "second": 0.041,
+  "cands": [
+   "무선망:69",
+   "무선망:86"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4A_010",
+  "group": "DS-4A",
+  "turn": 1,
+  "normalized": "10Giga급 인터넷서비스가 일반 인터넷이랑 뭐가 다른가요?",
+  "decision": "accept",
+  "matched": "스쿨넷:25",
+  "best": 1.0,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:25",
+   "유무선통합관제:28"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_001",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "AP 가동률이 100%가 아니라고 나오는데 문제가 있는 건가요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:26",
+  "best": 1.0,
+  "second": 0.025,
+  "cands": [
+   "유무선통합관제:26",
+   "무선망:57"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_002",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "UTM이나 방화벽이 학교에도 있는 건가요?",
+  "decision": "accept",
+  "matched": "학내망:19",
+  "best": 1.0,
+  "second": 0.003,
+  "cands": [
+   "학내망:19",
+   "스쿨넷:26"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_003",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "ping 테스트는 뭐고 제가 직접 해야 하는 건가요?",
+  "decision": "accept",
+  "matched": "무선망:31",
+  "best": 1.0,
+  "second": 0.149,
+  "cands": [
+   "무선망:31",
+   "학내망:28"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_004",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "학교에서 업무망이랑 교육망을 왜 나눠 놓은 거예요?",
+  "decision": "accept",
+  "matched": "스쿨넷:26",
+  "best": 1.0,
+  "second": 0.034,
+  "cands": [
+   "스쿨넷:26",
+   "유무선통합관제:25"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_005",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "상단 백본 스위치가 고장 나면 어떤 증상이 나타나요?",
+  "decision": "accept",
+  "matched": "무선망:81",
+  "best": 1.0,
+  "second": 0.001,
+  "cands": [
+   "무선망:81",
+   "학내망:34"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_006",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "CAT.5e 케이블로도 기계 속도가 나오나요?",
+  "decision": "accept",
+  "matched": "무선망:59",
+  "best": 0.885,
+  "second": 0.0,
+  "cands": [
+   "무선망:59",
+   "스쿨넷:13"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_007",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "우리 학교 관할 교육청·교육지원청이 맞게 등록됐는지 보려면요?",
+  "decision": "accept",
+  "matched": "유무선통합관제:47",
+  "best": 1.0,
+  "second": 0.179,
+  "cands": [
+   "유무선통합관제:47",
+   "스쿨넷:47"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_008",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "디지털교과서가 들어오면 학내망이 더 느려지지 않을까요?",
+  "decision": "accept",
+  "matched": "스쿨넷:14",
+  "best": 0.993,
+  "second": 0.014,
+  "cands": [
+   "스쿨넷:14",
+   "무선망:77"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_009",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "유지보수 업체는 언제 불러야 하고 그 전에 우리가 할 일은 없어요?",
+  "decision": "accept",
+  "matched": "학내망:48",
+  "best": 1.0,
+  "second": 0.008,
+  "cands": [
+   "학내망:48",
+   "무선망:38"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS4B_010",
+  "group": "DS-4B",
+  "turn": 1,
+  "normalized": "AP 컨트롤러는 AP랑 뭐가 다른 장비예요?",
+  "decision": "accept",
+  "matched": "무선망:25",
+  "best": 1.0,
+  "second": 0.187,
+  "cands": [
+   "무선망:25",
+   "무선망:24"
+  ],
+  "pred_route": "faq",
+  "route_ok": true,
+  "faq_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_001",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "5단계 스쿨넷에서 인터넷서비스 최대 제공 속도는 4단계보다 얼마나 늘었고, 속도 구간은 몇 새로 통합됐나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:4",
+  "best": 0.002,
+  "second": 0.002,
+  "cands": [
+   "스쿨넷:4",
+   "스쿨넷:41"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_002",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "5단계 스쿨넷서비스 사업기간은 언제부터 언제까지 몇 개월이고, 이용기관은 대략 몇 곳인가요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:7",
+  "best": 0.007,
+  "second": 0.007,
+  "cands": [
+   "스쿨넷:7",
+   "스쿨넷:39"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_003",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "2025년 12월 기준으로 경기도 지역 스쿨넷 전용회선서비스는 모두 몇 회선이고, 그중 1G 회선은 몇 개인가요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:4",
+  "best": 0.018,
+  "second": 0.017,
+  "cands": [
+   "스쿨넷:4",
+   "학내망:46"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_004",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "5단계 전용회선서비스 500M 월 이용요금은 얼마이고, 4단계 500M 요금보다 몇 % 내려갔나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:13",
+  "best": 0.002,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:13",
+   "스쿨넷:43"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_005",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "전용회선 2G 월 요금이 5단계에서 얼마로 바뀌었나요? 4단계 때 요금도 같이 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:41",
+  "best": 0.002,
+  "second": 0.002,
+  "cands": [
+   "유무선통합관제:41",
+   "스쿨넷:13"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_006",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "5단계 스쿨넷 SLA에서 1일 요금은 한 달을 며칠로 보고 계산하나요? 초기 서비스 개통은 언제까지 끝내야 하나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:45",
+  "best": 0.059,
+  "second": 0.002,
+  "cands": [
+   "스쿨넷:45",
+   "스쿨넷:22"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_007",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "전용회선 개통이 개통예정일보다 10일 늦어지면 어떤 보상을 받나요? 원래 개통 기한은 신청일로부터 며칠이에요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:45",
+  "best": 0.032,
+  "second": 0.0,
+  "cands": [
+   "스쿨넷:45",
+   "유무선통합관제:39"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_008",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "전용회선 속도를 낮출 때 위약금은 어떻게 계산하나요? 위약금 없이 감속할 수 있는 횟수도 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:13",
+  "best": 0.01,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:13",
+   "무선망:77"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_009",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "스쿨넷 전용회선을 해지하려면 해지 희망일 며칠 전까지 신청해야 해요? 해지위약금 계산식도 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:40",
+  "best": 0.121,
+  "second": 0.015,
+  "cands": [
+   "스쿨넷:40",
+   "스쿨넷:42"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_010",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "학내망 가이드 사례에서 구형 장비를 Giga 지원 스위치로 바꾸기 전과 후의 회선속도 측정값이 어떻게 달라졌나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:13",
+  "best": 0.005,
+  "second": 0.002,
+  "cands": [
+   "스쿨넷:13",
+   "유무선통합관제:41"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_011",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "학교 통신망 현황을 보면 방화벽과 L2스위치를 직렬로 이어 붙인 구조가 최대 몇 계위까지 있었나요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:46",
+  "best": 0.002,
+  "second": 0.001,
+  "cands": [
+   "학내망:46",
+   "유무선통합관제:37"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_012",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "무선랜 구축운영 가이드라인에서는 인터넷 접속이 안 되는 경우를 크게 어떤 유형으로 나누나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:34",
+  "best": 0.002,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:34",
+   "학내망:7"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_013",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "다보링크 DVW-624i AP에서 WAN1 불이 주황색이면 몇 Gbps로 연결된 건가요? Power 불이 빨간색이면요?",
+  "decision": "reject_low_score",
+  "matched": "무선망:48",
+  "best": 0.01,
+  "second": 0.002,
+  "cands": [
+   "무선망:48",
+   "무선망:15"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_014",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "학교 무선인터넷 자가진단 체크리스트에서 무선망이 느릴 때 하는 점검 단계를 순서대로 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:37",
+  "best": 0.639,
+  "second": 0.449,
+  "cands": [
+   "유무선통합관제:37",
+   "스쿨넷:31"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS5A_015",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "통합관제 현장접수 API에서 status_code 2, 3, -1은 각각 어떤 상태를 뜻하나요?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:19",
+  "best": 0.006,
+  "second": 0.005,
+  "cands": [
+   "유무선통합관제:19",
+   "유무선통합관제:18"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_016",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "충청북도 XX초등학교 메타버스(ifland) 트래픽 측정에서 단말 25대일 때 평균 전체 트래픽과 다운로드 트래픽은 얼마였나요?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:33",
+  "best": 0.001,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:33",
+   "학내망:46"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_017",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "유튜브 4K(2160p) 트래픽 측정에서 단말 30대가 동시에 볼 때 평균 전체 트래픽은 얼마였나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:15",
+  "best": 0.002,
+  "second": 0.001,
+  "cands": [
+   "스쿨넷:15",
+   "무선망:73"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_018",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "한 층 AP가 다 안 돼서 PoE 스위치를 봤는데 LED가 안 들어와요. 어디로 연락해야 하고 전국 대표번호는 뭔가요?",
+  "decision": "reject_low_score",
+  "matched": "무선망:3",
+  "best": 0.279,
+  "second": 0.018,
+  "cands": [
+   "무선망:3",
+   "유무선통합관제:22"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_019",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "광케이블은 지역 간이나 건물 간 거리가 몇 m 이상인 곳에서 쓰는 케이블인가요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:24",
+  "best": 0.047,
+  "second": 0.0,
+  "cands": [
+   "학내망:24",
+   "무선망:55"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_020",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "IPv4 주소는 몇 비트이고 각 자리에는 어떤 범위의 숫자가 들어가나요? 우리 학교 공인 IP는 어떻게 확인해요?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:37",
+  "best": 0.381,
+  "second": 0.04,
+  "cands": [
+   "유무선통합관제:37",
+   "유무선통합관제:8"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS5A_021",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "컨설팅 사례의 ㅇㅇ중학교는 교사망이 최대 몇 계위로 구성돼 있었고, 교육망을 쓰는 교실은 몇 곳이었나요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:46",
+  "best": 0.006,
+  "second": 0.001,
+  "cands": [
+   "학내망:46",
+   "스쿨넷:26"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_022",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "PC에 IP를 직접 넣을 때 서브넷 마스크와 기본 게이트웨이는 어떻게 입력해요? KT DNS 주소도 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "무선망:33",
+  "best": 0.004,
+  "second": 0.002,
+  "cands": [
+   "무선망:33",
+   "학내망:30"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_023",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "스쿨넷 접속 유형 중에 '방화벽 접속' 방식을 쓰는 교육청은 어디어디인가요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:28",
+  "best": 0.365,
+  "second": 0.016,
+  "cands": [
+   "스쿨넷:28",
+   "스쿨넷:7"
+  ],
+  "pred_route": "clarify",
+  "route_ok": false
+ },
+ {
+  "session_id": "MT_DS5A_024",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "스쿨넷 재해복구(DR)서비스는 교육청과 어디를 잇는 회선이고, 그 센터는 어느 지역에 있나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:10",
+  "best": 0.227,
+  "second": 0.059,
+  "cands": [
+   "스쿨넷:10",
+   "스쿨넷:3"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5A_025",
+  "group": "DS-5A",
+  "turn": 1,
+  "normalized": "학내망 스위치에서 상단 장비로 올라가는 업링크 케이블은 몇 번 포트에 꽂으라고 하나요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:46",
+  "best": 0.002,
+  "second": 0.0,
+  "cands": [
+   "학내망:46",
+   "스쿨넷:13"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_001",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "주식 투자 초보인데 요즘 어떤 종목을 사면 좋을까요?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:10",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:10",
+   "무선망:21"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_002",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "오늘 서울특별시 날씨 어때요? 우산 챙겨야 하나요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:26",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "학내망:26",
+   "무선망:3"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_003",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "중학교 2학년 일차함수 그래프 그리는 법을 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:51",
+  "best": 0.001,
+  "second": 0.0,
+  "cands": [
+   "학내망:51",
+   "스쿨넷:24"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_004",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "교무실 에어컨 리모컨이 안 먹혀요. 배터리 말고 뭘 확인해요?",
+  "decision": "reject_low_score",
+  "matched": "무선망:2",
+  "best": 0.04,
+  "second": 0.001,
+  "cands": [
+   "무선망:2",
+   "유무선통합관제:9"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_005",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "학교 축제 때 쓸 김치전 반죽 비율 좀 알려 주세요.",
+  "decision": "reject_low_score",
+  "matched": "학내망:51",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "학내망:51",
+   "스쿨넷:24"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_006",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "교무실 복합기 토너는 어떻게 갈아 끼우나요?",
+  "decision": "reject_low_score",
+  "matched": "학내망:49",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "학내망:49",
+   "학내망:42"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_007",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "나이스에서 학생 출결 마감은 어떤 메뉴에서 하나요?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:36",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:36",
+   "스쿨넷:39"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_008",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "학교 CCTV 녹화 영상이 지워졌는데 복구할 수 있나요?",
+  "decision": "reject_low_score",
+  "matched": "스쿨넷:21",
+  "best": 0.001,
+  "second": 0.0,
+  "cands": [
+   "스쿨넷:21",
+   "유무선통합관제:7"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_009",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "전자칠판 화면이 깨져서 패널을 바꾸려는데 비용이 얼마나 드나요?",
+  "decision": "reject_low_score",
+  "matched": "무선망:36",
+  "best": 0.001,
+  "second": 0.0,
+  "cands": [
+   "무선망:36",
+   "스쿨넷:18"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ },
+ {
+  "session_id": "MT_DS5B_010",
+  "group": "DS-5B",
+  "turn": 1,
+  "normalized": "다음 달 교육청 정보담당 교사 연수 일정이 언제예요?",
+  "decision": "reject_low_score",
+  "matched": "유무선통합관제:47",
+  "best": 0.0,
+  "second": 0.0,
+  "cands": [
+   "유무선통합관제:47",
+   "스쿨넷:47"
+  ],
+  "pred_route": "rag3x",
+  "route_ok": true
+ }
+]

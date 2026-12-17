@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 RAW = Path(os.environ.get("PILOT_OUT_DIR") or ROOT / "테스트결과_Claude" / "raw")
 FIXTURE_FILES = [ROOT / "테스트데이터_Claude/pii_fixtures.json", ROOT / "테스트데이터_Codex/pii_fixtures.json",
-                 ROOT / "테스트데이터_Gemini/pii_fixtures.json"]
+                 ROOT / "테스트데이터_Gemini/pii_fixtures.json", ROOT / "테스트데이터_본시험/pii_fixtures.json"]
 
 
 def load(label: str) -> list[dict]:
@@ -59,12 +59,14 @@ MERGED_IDS: dict[str, str] = {}
 
 
 LABEL_FILES = {"Claude": "테스트데이터_Claude/pilot_dataset.jsonl", "Codex": "테스트데이터_Codex/pilot_dataset.jsonl",
-               "Gemini": "테스트데이터_Gemini/pilot_e2e_dataset.jsonl"}
+               "Gemini": "테스트데이터_Gemini/pilot_e2e_dataset.jsonl", "본시험": "테스트데이터_본시험/e2e_golden_dataset.jsonl"}
 
 
 def load_labels(root: Path) -> dict:
     out = {}
     for name, rel in LABEL_FILES.items():
+        if not (root / rel).exists():  # 예전 라벨 묶음에는 본시험 파일이 없다
+            continue
         for line in (root / rel).read_text(encoding="utf-8").splitlines():
             if line.strip():
                 s = json.loads(line)
@@ -206,7 +208,8 @@ def db_check(db: Path, res: list[dict]) -> dict:
                 out[key] = {"row": False, "verdict": "미측정(행 없음)"}
                 continue
             row = dict(row)
-            fxdir = {"Claude": "테스트데이터_Claude", "Codex": "테스트데이터_Codex", "Gemini": "테스트데이터_Gemini"}[s["dataset"]]
+            fxdir = {"Claude": "테스트데이터_Claude", "Codex": "테스트데이터_Codex", "Gemini": "테스트데이터_Gemini",
+                     "본시험": "테스트데이터_본시험"}[s["dataset"]]
             mine = {k.split("@")[0]: v for k, v in slots.items() if k.endswith("@" + fxdir)}
             leaks = {f: [k for k, v in mine.items() if v in str(row.get(f) or "")] for f in ("raw_question", "masked_question", "final_answer")}
             leaks = {f: v for f, v in leaks.items() if v}

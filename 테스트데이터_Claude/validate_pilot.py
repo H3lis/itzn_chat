@@ -1,7 +1,8 @@
-"""파일럿 데이터셋 정적 검증 스크립트(Claude·Codex·Gemini 세 세트 공통).
+"""파일럿 데이터셋(Claude·Codex·Gemini)과 본시험 데이터셋 정적 검증 스크립트.
 
 저장소 루트에서 실행한다.
-    .venv\\Scripts\\python.exe -X utf8 테스트데이터_Claude\\validate_pilot.py            # 세 세트 모두
+    .venv\\Scripts\\python.exe -X utf8 테스트데이터_Claude\\validate_pilot.py            # 네 세트 모두
+    .venv\\Scripts\\python.exe -X utf8 테스트데이터_Claude\\validate_pilot.py 본시험      # 본시험 160세션만
     .venv\\Scripts\\python.exe -X utf8 테스트데이터_Claude\\validate_pilot.py Codex      # 한 세트만
 
 검사 항목
@@ -35,8 +36,13 @@ SETS = {
     "Claude": (ROOT / "테스트데이터_Claude/pilot_dataset.jsonl", ROOT / "테스트데이터_Claude/pii_fixtures.json"),
     "Codex": (ROOT / "테스트데이터_Codex/pilot_dataset.jsonl", ROOT / "테스트데이터_Codex/pii_fixtures.json"),
     "Gemini": (ROOT / "테스트데이터_Gemini/pilot_e2e_dataset.jsonl", ROOT / "테스트데이터_Gemini/pii_fixtures.json"),
+    "본시험": (ROOT / "테스트데이터_본시험/e2e_golden_dataset.jsonl", ROOT / "테스트데이터_본시험/pii_fixtures.json"),
 }
 GROUPS = {"DS-1": (2, 3), "DS-2": (2, 3), "DS-3": (2, 3), "DS-4": (2, 3), "DS-5": (2, 3)}
+# 본시험은 가이드 3장의 그룹·하위 그룹 할당량을 정확히 맞춘다.
+MAIN_GROUPS = {"DS-1": (30, 30), "DS-2": (40, 40), "DS-3": (30, 30), "DS-4": (20, 20), "DS-5": (40, 40)}
+MAIN_SUBGROUPS = {"DS-1A": 15, "DS-1B": 15, "DS-2A": 10, "DS-2B": 10, "DS-2C": 10, "DS-2D": 10, "DS-3A": 10, "DS-3B": 10,
+                  "DS-3C": 10, "DS-4A": 10, "DS-4B": 10, "DS-5A": 25, "DS-5B": 10, "DS-5C": 5}
 KINDS = {"message", "scenario_option", "clarify_choice", "followup_click"}
 ROUTES = {"faq", "rag3x", "clarify", "scenario", "abstain", "security_block"}
 LEGACY_KEYS = {"clarify_candidate_ids", "acceptable_extra_candidate_ids", "resolve_by_position", "ordinal_position",
@@ -126,7 +132,9 @@ def fixture_slots(fixtures: dict, fx_id: str) -> dict:
 
 def check_structure(name, sessions, fixtures, faq, texts, scn, docs, seen_ids):
     counts: dict[str, int] = {}
+    sub: dict[str, int] = {}
     for s in sessions:
+        sub[s.get("dataset_group", "")] = sub.get(s.get("dataset_group", ""), 0) + 1
         sid = s.get("session_id")
         tag = f"{name}/{sid}"
         for k in ("session_id", "dataset_group", "turns"):
@@ -227,7 +235,9 @@ def check_structure(name, sessions, fixtures, faq, texts, scn, docs, seen_ids):
                     t["input"]["_resolved"] = tmpl.format(**fixture_slots(fixtures, fx))
                 except KeyError as e:
                     err(f"{tag}: 픽스처 슬롯 없음 {e}")
-    for g, (lo, hi) in GROUPS.items():
+    if name == "본시험" and sub != MAIN_SUBGROUPS:
+        err(f"{name}: 하위 그룹 세션 수 {sub} (기대 {MAIN_SUBGROUPS})")
+    for g, (lo, hi) in (MAIN_GROUPS if name == "본시험" else GROUPS).items():
         if not lo <= counts.get(g, 0) <= hi:
             err(f"{name} {g}: 세션 수 {counts.get(g, 0)} (기대 {lo}~{hi})")
     notes.append(f"{name}: 세트 비교용 그룹 세션 수 {counts}, 전체 {len(sessions)}세션 / {sum(len(s['turns']) for s in sessions)}턴")
@@ -297,7 +307,10 @@ def check_pii(name, sessions, fixtures):
             left = [v["slot"] for v in vals if v["value"] in res.masked_text]
             want = set(((t["expected"].get("pii") or {}).get("expected_detected_types")) or [])
             miss = want - set(res.detected_types)
-            if left or miss:
+            if (left or miss) and name == "본시험":
+                # 본시험 라벨은 기대값이다. 로컬 1차 규칙이 놓치는 것은 제품 동작이라 경고로만 남긴다.
+                warnings.append(f"{name}/{s['session_id']}: 1차 규칙 평문 잔존 {left}, 미검출 유형 {sorted(miss)}")
+            elif left or miss:
                 err(f"{name}/{s['session_id']}: 평문 잔존 {left}, 미검출 유형 {sorted(miss)}")
             else:
                 notes.append(f"{name}/{s['session_id']}: 1차 규칙 마스킹 잔존 0/{len(vals)}, 유형 {sorted(res.detected_types)}")

@@ -27,7 +27,9 @@ DATASETS = {
     "Claude": (ROOT / "테스트데이터_Claude/pilot_dataset.jsonl", ROOT / "테스트데이터_Claude/pii_fixtures.json"),
     "Codex": (ROOT / "테스트데이터_Codex/pilot_dataset.jsonl", ROOT / "테스트데이터_Codex/pii_fixtures.json"),
     "Gemini": (ROOT / "테스트데이터_Gemini/pilot_e2e_dataset.jsonl", ROOT / "테스트데이터_Gemini/pii_fixtures.json"),
+    "본시험": (ROOT / "테스트데이터_본시험/e2e_golden_dataset.jsonl", ROOT / "테스트데이터_본시험/pii_fixtures.json"),
 }
+PILOT_SETS = ["Claude", "Codex", "Gemini"]
 
 
 # ---------------- 프런트엔드 후속 버튼 파서 포팅 ----------------
@@ -266,6 +268,8 @@ def main() -> int:
     ap.add_argument("--label", required=True)
     ap.add_argument("--only-ds2", action="store_true")
     ap.add_argument("--only", nargs="*", help="session_id 필터")
+    ap.add_argument("--sets", nargs="*", default=PILOT_SETS, choices=list(DATASETS),
+                    help="실행할 데이터셋(기본: 파일럿 세 세트, 본시험은 --sets 본시험)")
     args = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = OUT_DIR / f"results_{args.label}.jsonl"
@@ -282,7 +286,7 @@ def main() -> int:
             meta_path.write_text(json.dumps({"label": args.label, "base": args.base, "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                                              "routing": health.get("routing"), "toggles": health.get("toggles"),
                                              "web_search": health.get("web_search")}, ensure_ascii=False, indent=2), encoding="utf-8")
-        for name in DATASETS:
+        for name in args.sets:
             for s in load_sessions(name):
                 if args.only_ds2 and not s["dataset_group"].startswith("DS-2"):
                     continue
