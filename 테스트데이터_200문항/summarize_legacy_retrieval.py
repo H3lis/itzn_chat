@@ -19,10 +19,32 @@ def checked_ranks(rows, gold, page_key, hit_key):
     return selected
 
 
+def write_comparison_table(path, results):
+    first, second = results["test_1"], results["test_2"]
+    if "all" not in first or "all" not in second:
+        return
+
+    def score(hits, n):
+        return f"{hits}/{n} ({hits / n:.2%})"
+
+    lines = ["# 초기 RAG와 현행 RAG의 Page_Hit@3 비교", "",
+             "차이(%p)는 현행 RAG의 적중률에서 초기 버전의 적중률을 뺀 값이다.", "",
+             "| 평가 범위 | 평가 문항 수 | 초기 버전 | 초기 Page_Hit@3 | 현행 Page_Hit@3 | 현행 − 초기 (%p) |",
+             "| --- | ---: | --- | ---: | ---: | ---: |"]
+    for scope, label in (("common_pdf", "주 비교 · 공통 PDF"), ("all", "보조 비교 · 전체")):
+        for arm in ("test_1", "test_2"):
+            row = results[arm][scope]
+            n = row["n"]
+            lines.append(f"| {label} | {n} | `{arm}` | {score(row['legacy_hits'], n)} | "
+                         f"{score(row['current_hits'], n)} | {row['difference_percentage_points']:+.2f} |")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--legacy", type=Path, required=True)
     parser.add_argument("--current-rank", type=Path, required=True)
+    parser.add_argument("--markdown", type=Path, help="Write the table once both replays have 100 valid results")
     args = parser.parse_args()
     dataset = DATASET / "manual_rag_100.jsonl"
     if digest(dataset) != MANUAL_QUERY_SHA256:
@@ -53,6 +75,8 @@ def main():
                                      "difference_percentage_points": 100 * (new - old) / n,
                                      "mcnemar_exact_p": p_value}
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    if args.markdown:
+        write_comparison_table(args.markdown, result)
 
 
 if __name__ == "__main__":

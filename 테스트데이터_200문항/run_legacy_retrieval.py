@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--limit", type=int, default=100)
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    parser.add_argument("--ollama-timeout", type=int, default=1800, help="Per-call timeout in seconds")
     parser.add_argument("--pdfplumber", action="store_true", help="Explicitly label a test_2 parser sensitivity run")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -46,6 +47,8 @@ def main():
         parser.error("--pdfplumber applies only to test_2")
     if not 1 <= args.limit <= 100:
         parser.error("--limit must be between 1 and 100")
+    if args.ollama_timeout <= 0:
+        parser.error("--ollama-timeout must be positive")
 
     os.environ["OLLAMA_HOST"] = "http://127.0.0.1:11434"
     os.environ["ANONYMIZED_TELEMETRY"] = "false"
@@ -99,7 +102,7 @@ def main():
                                  vlm_summary=False, visual_chunking=False))
         backend = get_backend(config)
         import ollama
-        backend._ollama = ollama.Client(host=os.environ["OLLAMA_HOST"], timeout=240)
+        backend._ollama = ollama.Client(host=os.environ["OLLAMA_HOST"], timeout=args.ollama_timeout)
         embed = backend.embed
 
         @lru_cache(maxsize=4096)
@@ -112,7 +115,7 @@ def main():
         backend.embed = cached_embed  # Same model and inputs, only avoid repeated inference.
 
         def retrieve(question):
-            session = metrics.RunMetrics()
+            session = metrics.RunMetrics(depth="pages")
             with metrics.run_metrics(session):
                 result = run_retrieval(question, config, backend, mode="catalog", depth="pages")
             return result, session.to_dict()
@@ -129,7 +132,15 @@ def main():
         import ollama
         backend._ollama = ollama.Client(host=os.environ["OLLAMA_HOST"], timeout=240)
         if not args.pdfplumber:
+            from fast_langdetect.ft_detect import infer
             from rag2.parse_mineru import parse_pdf_mineru
+
+            if os.name == "nt":
+                # The FastText Windows wheel cannot open this model through a non-ASCII absolute path.
+                path = Path(os.path.relpath(infer.LOCAL_SMALL_MODEL_PATH))
+                if path.is_file() and str(path).isascii():
+                    infer.LOCAL_SMALL_MODEL_PATH = path
+            infer.load_model(low_memory=True)
 
             def strict_mineru(path, relpath, cfg):
                 return parse_pdf_mineru(path, relpath, cfg)
