@@ -58,6 +58,21 @@ def is_dup(cand: str, seen: list[str]) -> bool:
 MERGED_IDS: dict[str, str] = {}
 
 
+LABEL_FILES = {"Claude": "테스트데이터_Claude/pilot_dataset.jsonl", "Codex": "테스트데이터_Codex/pilot_dataset.jsonl",
+               "Gemini": "테스트데이터_Gemini/pilot_e2e_dataset.jsonl"}
+
+
+def load_labels(root: Path) -> dict:
+    out = {}
+    for name, rel in LABEL_FILES.items():
+        for line in (root / rel).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                s = json.loads(line)
+                for t in s["turns"]:
+                    out[(name, s["session_id"], t["turn_index"])] = t.get("expected") or {}
+    return out
+
+
 def load_merged_ids(data_dir: Path) -> dict[str, str]:
     p = data_dir / "faq.json"
     if not p.is_file():
@@ -74,8 +89,26 @@ def _m(ids) -> list:
     return [MERGED_IDS.get(x, x) for x in ids or []]
 
 
-def score_turn(t: dict) -> dict:
-    exp = t.get("expected") or {}
+def shown_candidates(r: dict) -> list:
+    """화면에 실제로 보인 후보 FAQ ID. 되묻기 카드면 카드의 후보, 답변이면 '비슷한 질문' 폴백 버튼(최대 2개)만 센다."""
+    cands = [c.get("faq_id") for c in ((r.get("clarify") or {}).get("candidates") or [])]
+    if r.get("type") == "clarify":
+        return cands
+    if (r.get("followup") or {}).get("button_source") == "clarify_candidates_fallback":
+        return cands[:2]
+    return []
+
+
+def effective_expected(exp: dict, clarify_off: bool) -> dict:
+    exp = dict(exp or {})
+    over = exp.pop("when_clarify_off", None)
+    if clarify_off and over:
+        exp.update(over)
+    return exp
+
+
+def score_turn(t: dict, clarify_off: bool = False) -> dict:
+    exp = effective_expected(t.get("expected"), clarify_off)
     r = t.get("response") or {}
     sc: dict = {}
     if t.get("skipped"):
@@ -83,7 +116,7 @@ def score_turn(t: dict) -> dict:
     if r.get("error") or (r.get("http_status") not in (200, None) and r.get("http_status")):
         sc["error"] = r.get("error") or r.get("http_status")
     route, rtype = r.get("route"), r.get("type")
-    rin = [x for x in exp.get("route_in", []) if x != "abstain"]
+    rin = list(exp.get("route_in") or [])  # 보류 응답의 실제 route 값은 "abstain"이다
     if rin:
         sc["route_ok"] = route in rin
     et = exp.get("response_type")
@@ -100,7 +133,8 @@ def score_turn(t: dict) -> dict:
     if targets and rtype == "answer" and route == "faq":
         fid = r.get("matched_faq_id")
         scn_node = (r.get("scenario") or {}).get("node_id")
-        sc["faq_ok"] = fid in targets or (f"scenario:{scn_node}" in targets)
+        sc["faq_ok"] = (fid in targets or f"scenario:{scn_node}" in targets
+                        or (scn_node is not None and scn_node in (exp.get("target_scenario_node_ids") or [])))
     elif targets and rtype == "answer" and exp.get("target_faq_check_when") != "route_is_faq":
         sc["faq_ok"] = None  # RAG 경로: 수동 판정
     if exp.get("scenario"):
@@ -110,15 +144,22 @@ def score_turn(t: dict) -> dict:
         sc["scenario_ok"] = s.get("node_id") == e.get("node_id") and s.get("completed") == e.get("completed") and opts == e.get("option_ids")
     if exp.get("target_node_id"):
         sc["scenario_ok"] = (r.get("scenario") or {}).get("node_id") == exp["target_node_id"]
-    cands = [c.get("faq_id") for c in ((r.get("clarify") or {}).get("candidates") or [])]
-    if rtype == "clarify" or "clarify_candidate_ids" in exp:
-        req = _m(exp.get("clarify_candidate_ids"))
+    cands = shown_candidates(r)
+    groups = [_m(g) for g in exp.get("clarify_required_groups") or []]
+    if not groups and exp.get("clarify_candidate_ids"):  # 7단계 이전 스키마: 나열한 후보 전부 필수
+        groups = [[c] for c in _m(exp["clarify_candidate_ids"])]
+    has_clarify_label = bool(groups) or "clarify_candidate_ids" in exp or exp.get("clarify_candidates_min")
+    if rtype == "clarify" or has_clarify_label:
         sc["clarify_candidates"] = cands
-        if req:
-            sc["clarify_required_ok"] = all(c in cands for c in req)
-            sc["clarify_missing"] = [c for c in req if c not in cands]
+        if groups:
+            sc["clarify_required_ok"] = all(any(c in cands for c in g) for g in groups)
+            sc["clarify_missing"] = [g for g in groups if not any(c in cands for c in g)]
         if exp.get("clarify_candidates_min"):
             sc["clarify_required_ok"] = len(cands) >= exp["clarify_candidates_min"]
+        if "clarify_allowed_ids" in exp and cands:
+            pool = {c for g in groups for c in g} | set(_m(exp["clarify_allowed_ids"]))
+            sc["clarify_unrelated"] = [c for c in cands if c not in pool]
+            sc["clarify_pool_ok"] = not sc["clarify_unrelated"]
     fu = exp.get("followup") or {}
     got = r.get("followup") or {}
     nb = len(got.get("buttons") or [])
@@ -196,17 +237,39 @@ def audit_check(db: Path) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True, help="ON 서버 격리 data 디렉터리")
+    ap.add_argument("--labels-dir", help="이 디렉터리의 테스트데이터_*/ 라벨로 expected 를 바꿔 채점(라벨 수정 효과 분리용). 없으면 실행 당시 라벨")
+    ap.add_argument("--out-name", default="auto_scores.json")
     args = ap.parse_args()
     data_dir = Path(args.db)
     MERGED_IDS.update(load_merged_ids(data_dir))
     if MERGED_IDS:
         print(f"통합 FAQ ID 대응 {len(MERGED_IDS)}건 적용(라벨의 흡수 ID → 대표 ID)")
     on, off = load("on"), load("off")
+    if args.labels_dir:
+        labels = load_labels(Path(args.labels_dir))
+        for s in on:
+            for t in s["turns"]:
+                key = (s["dataset"], s["session_id"], t["turn_index"])
+                if key in labels:
+                    t["expected"] = labels[key]
+    meta = RAW / "run_meta_on.json"
+    clarify_off = meta.exists() and (json.loads(meta.read_text(encoding="utf-8")).get("toggles") or {}).get("clarify") is False
+    print("되묻기 OFF 기대값 적용" if clarify_off else "되묻기 ON 기대값")
     off_map = {(s["dataset"], s["session_id"]): s for s in off}
     scores = []
     for s in on:
         entry = {"dataset": s["dataset"], "session_id": s["session_id"], "group": s["dataset_group"],
-                 "turns": [{"turn_index": t["turn_index"], "kind": t["kind"], **score_turn(t)} for t in s["turns"]]}
+                 "turns": [{"turn_index": t["turn_index"], "kind": t["kind"], **score_turn(t, clarify_off)} for t in s["turns"]]}
+        for i, t in enumerate(s["turns"]):
+            pos = (t.get("expected") or {}).get("select_by_position") or (t.get("expected") or {}).get("resolve_by_position") \
+                or (t.get("expected") or {}).get("ordinal_position") or (t.get("expected") or {}).get("selected_candidate_rank")
+            if not pos or i == 0 or t.get("skipped"):
+                continue
+            shown = shown_candidates(s["turns"][i - 1].get("response") or {})
+            r = t.get("response") or {}
+            want = _m(shown[pos - 1:pos])
+            entry["turns"][i]["position_target"] = want[0] if want else None
+            entry["turns"][i]["position_ok"] = bool(want) and r.get("matched_faq_id") == want[0]
         if s["dataset_group"].startswith("DS-4"):
             seen = []
             dup_events = []
@@ -235,7 +298,7 @@ def main() -> int:
         scores.append(entry)
     result = {"scores": scores, "db_checks": db_check(data_dir / "chat_history.db", on),
               "audit_rows": audit_check(data_dir / "audit_log.db")}
-    (RAW / "auto_scores.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    (RAW / args.out_name).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = ["# 수동 검수용 대조표 (자동 생성)", ""]
     for s in on:
@@ -263,7 +326,8 @@ def main() -> int:
             fu = r.get("followup") or {}
             lines.append(f"- 후속: bubble={fu.get('bubble')} buttons={fu.get('buttons')} ({fu.get('button_source')})")
             lines.append("")
-    (RAW / "review_sheet.md").write_text("\n".join(lines), encoding="utf-8")
+    if args.out_name == "auto_scores.json":
+        (RAW / "review_sheet.md").write_text("\n".join(lines), encoding="utf-8")
     print("scored", len(scores), "sessions")
     return 0
 

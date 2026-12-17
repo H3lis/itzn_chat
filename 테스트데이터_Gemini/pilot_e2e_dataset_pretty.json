@@ -20,8 +20,7 @@
           ],
           "response_type": "answer",
           "target_faq_ids": [
-            "스쿨넷:8",
-            "scenario:callcenter.answer"
+            "스쿨넷:8"
           ],
           "answer_facts": [
             "스쿨넷 서비스 지원센터 대표 전화번호 1899-0979 안내",
@@ -31,7 +30,10 @@
             "presence": "absent",
             "max_buttons": 0,
             "policy_note": "기준 B(_is_simple_factual_turn): 전화번호·연락처 사실 확인 단답형 질의이므로 두 번째 말풍선 생략"
-          }
+          },
+          "target_scenario_node_ids": [
+            "callcenter.answer"
+          ]
         }
       }
     ]
@@ -61,8 +63,8 @@
             "스쿨넷:40"
           ],
           "answer_facts": [
-            "스쿨넷 이용관리시스템 로그인 후 이용신청 관리 → 이용신청 메뉴 진입",
-            "기관 상세내용 입력 및 관리자 승인 후 온라인 신청서 출력·직인 날인·스캔본 업로드 절차"
+            "처음 쓰는 학교는 로그인 전에 '이용기관 등록신청'(담당자 이메일 인증, 주소, 사업자등록증)을 먼저 한다.",
+            "관리자 승인 뒤 승인완료 메일이 오고, 이미 등록된 학교는 로그인 후 '이용신청 관리' → '이용신청'에서 신청한다."
           ],
           "followup": {
             "presence": "required",
@@ -163,9 +165,15 @@
           ],
           "evidence_any": [
             {
-              "document_id": "cat_0012",
+              "document_id": "20260702-80cc24f0",
               "document_title": "통합관제(사용자)_20260702.pdf",
               "page_number": 53
+            },
+            {
+              "document_id": "20260702-6658f5d9",
+              "document_title": "통합관제(최고관리자)_20260702.pdf",
+              "page_number": 80,
+              "note": "사용자 매뉴얼 p53과 같은 'AP 장비 추가·엑셀업로드' 설명"
             }
           ],
           "followup": {
@@ -189,7 +197,7 @@
         "turn_index": 1,
         "input": {
           "kind": "message",
-          "text": "통합관제 로그인이 안되고 관리자 선택하라고만 뜨는데 어떡해요?"
+          "text": "이용관리시스템 로그인하려는데 관리자를 선택하라는 화면만 떠요. 어떡해요?"
         },
         "expected": {
           "route_in": [
@@ -219,7 +227,8 @@
           "followup": {
             "presence": "optional",
             "max_buttons": 2
-          }
+          },
+          "label_note_stage7": "원래 입력이 유무선통합관제:5 별칭과 거의 같아 정규화를 건너뛰었고, '통합관제'라고 적어 FAQ(스쿨넷 이용관리시스템)와 시스템도 달랐다. 로그인 어간 보호를 그대로 볼 수 있게 교체."
         }
       }
     ]
@@ -247,7 +256,7 @@
           ],
           "response_type": "answer_or_clarify",
           "normalization": {
-            "canonical_question_id": "무선망:13",
+            "canonical_question_id": "학내망:10",
             "variant_type": "jamo_transposition_and_typo",
             "protected_stems": [
               "단말기",
@@ -269,7 +278,16 @@
           "followup": {
             "presence": "optional",
             "max_buttons": 2
-          }
+          },
+          "target_faq_ids": [
+            "학내망:10"
+          ],
+          "acceptable_faq_ids": [
+            "무선망:13",
+            "무선망:42"
+          ],
+          "target_faq_check_when": "route_is_faq",
+          "label_note_stage7": "무선망:13(현 학내망:16)은 '우리 교실만 안 됨', 학내망:10은 '수업 중 자꾸 끊김'. 입력은 끊김 반복이라 학내망:10을 정답으로 둔다."
         }
       }
     ]
@@ -295,20 +313,33 @@
             "clarify"
           ],
           "response_type": "clarify",
-          "clarify_candidate_ids": [
-            "유무선통합관제:12",
-            "유무선통합관제:4",
-            "스쿨넷:49"
-          ]
+          "clarify_required_groups": [
+            [
+              "유무선통합관제:4",
+              "스쿨넷:49"
+            ],
+            [
+              "유무선통합관제:12"
+            ]
+          ],
+          "clarify_allowed_ids": [
+            "유무선통합관제:7"
+          ],
+          "label_note_stage7": "후보는 2개만 보이므로 3개 동시 요구 대신 계정 비밀번호 1개 + 와이파이 비밀번호 1개.",
+          "when_clarify_off": {
+            "route_in": [
+              "faq",
+              "rag3x"
+            ],
+            "response_type": "answer"
+          }
         }
       },
       {
         "turn_index": 2,
         "input": {
           "kind": "clarify_choice",
-          "clarify_response": {
-            "choice": "유무선통합관제:12"
-          }
+          "faq_id": "유무선통합관제:12"
         },
         "expected": {
           "route_in": [
@@ -346,10 +377,23 @@
             "clarify"
           ],
           "response_type": "clarify",
-          "clarify_candidate_ids": [
-            "무선망:29",
-            "유무선통합관제:8"
-          ]
+          "clarify_required_groups": [
+            [
+              "무선망:29"
+            ]
+          ],
+          "clarify_allowed_ids": [
+            "유무선통합관제:8",
+            "학내망:29"
+          ],
+          "label_note_stage7": "'새 AP 설치'를 직접 다루는 FAQ는 없다. 설치 주체(무선망:29)가 가장 가깝다. 통합관제:8(AP 대수 확인)은 허용 후보로만 둔다. 매뉴얼의 'AP 장비 추가'(통합관제 사용자 p53)로 답해도 된다.",
+          "when_clarify_off": {
+            "route_in": [
+              "faq",
+              "rag3x"
+            ],
+            "response_type": "answer"
+          }
         }
       },
       {
@@ -364,11 +408,10 @@
             "rag3x"
           ],
           "response_type": "answer",
-          "selected_candidate_rank": 1,
-          "bypass_contextualize_llm": true,
           "answer_facts": [
             "1턴 되묻기 후보 목록의 1순위(index 0) FAQ 또는 매뉴얼 항목에 대응하는 공식 안내 출력"
-          ]
+          ],
+          "select_by_position": 1
         }
       }
     ]
@@ -393,11 +436,29 @@
             "clarify"
           ],
           "response_type": "clarify",
-          "clarify_candidate_ids": [
+          "clarify_required_groups": [
+            [
+              "학내망:8",
+              "학내망:12",
+              "무선망:17"
+            ]
+          ],
+          "clarify_allowed_ids": [
             "스쿨넷:11",
             "스쿨넷:13",
-            "학내망:12"
-          ]
+            "학내망:11",
+            "무선망:22",
+            "무선망:19",
+            "학내망:10"
+          ],
+          "label_note_stage7": "학내망:8('인터넷이 너무 느려요. 어디가 문제인지')이 원문상 가장 가깝다. 점검·측정 FAQ 1개 이상, 회선 용량 FAQ는 허용 후보.",
+          "when_clarify_off": {
+            "route_in": [
+              "faq",
+              "rag3x"
+            ],
+            "response_type": "answer"
+          }
         }
       },
       {
@@ -617,7 +678,7 @@
           ],
           "evidence_any": [
             {
-              "document_id": "cat_0003",
+              "document_id": "5-c9ff266c",
               "document_title": "(첨부)_5단계_스쿨넷서비스_제공_가이드.pdf",
               "page_number": 11,
               "element_type": "table",
@@ -682,12 +743,12 @@
           ],
           "response_type": "answer",
           "answer_facts": [
-            "매우양호 판정 기준: -72dBm 이상",
-            "불량 판정 기준: -90dBm 이하 (또는 -86dBm ~ -90dBm 미만 구간)"
+            "매우양호 판정 기준: -72dBm 초과",
+            "불량 판정 기준: -90dBm 이하"
           ],
           "evidence_any": [
             {
-              "document_id": "cat_0008",
+              "document_id": "doc-8bc422d9",
               "document_title": "학교 무선인터넷 자가진단 체크리스트(안).pdf",
               "page_number": 7,
               "element_type": "figure_or_table",
@@ -700,7 +761,8 @@
                   "allowed_variants": [
                     "-72dBm",
                     "-72 dBm"
-                  ]
+                  ],
+                  "comparator": "초과"
                 },
                 {
                   "condition": "불량",
@@ -709,7 +771,8 @@
                   "allowed_variants": [
                     "-90dBm",
                     "-90 dBm"
-                  ]
+                  ],
+                  "comparator": "이하"
                 }
               ]
             }
@@ -720,7 +783,9 @@
           }
         }
       }
-    ]
+    ],
+    "comparison_core": false,
+    "comparison_note": "세트별 그룹 비교(그룹당 3세션)에서는 빼고, 전체 합계와 DS-5A·DS-5C 목표 집계에는 넣는다."
   },
   {
     "session_id": "PILOT_DS5B_001",
@@ -845,6 +910,8 @@
           }
         }
       }
-    ]
+    ],
+    "comparison_core": false,
+    "comparison_note": "세트별 그룹 비교(그룹당 3세션)에서는 빼고, 전체 합계와 DS-5A·DS-5C 목표 집계에는 넣는다."
   }
 ]

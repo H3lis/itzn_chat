@@ -195,15 +195,31 @@ def run_session(client: httpx.Client, base: str, s: dict) -> dict:
             rec["sent"] = act
         elif kind == "clarify_choice":
             choice = inp.get("faq_id") or (inp.get("clarify_response") or {}).get("choice")
-            prev = turns_out[-1]["response"] if turns_out else {}
-            cand_ids = [c.get("faq_id") for c in ((prev.get("clarify") or {}).get("candidates") or [])]
-            if choice not in cand_ids:
-                rec["skipped"] = "candidate_missing"
-                rec["note"] = f"선택할 FAQ {choice}가 직전 후보 {cand_ids}에 없어 실행하지 않음"
-                turns_out.append(rec)
-                break
-            body["clarify_response"] = {"choice": choice}
-            rec["sent"] = body["clarify_response"]
+            prev = (turns_out[-1].get("response") or {}) if turns_out else {}
+            cands = (prev.get("clarify") or {}).get("candidates") or []
+            cand_ids = [c.get("faq_id") for c in cands]
+            if prev.get("type") == "clarify":
+                if choice not in cand_ids:
+                    rec["skipped"] = "candidate_missing"
+                    rec["note"] = f"선택할 FAQ {choice}가 직전 후보 {cand_ids}에 없어 실행하지 않음"
+                    turns_out.append(rec)
+                    break
+                body["clarify_response"] = {"choice": choice}
+                rec["sent"] = body["clarify_response"]
+            else:
+                # 되묻기 OFF: 후보는 답변 아래 '비슷한 질문' 버튼으로만 보이고(BotMessage 폴백),
+                # 누르면 그 질문 문장이 일반 메시지로 간다. 화면에 보인 버튼만 누를 수 있다.
+                shown = prev_buttons if (prev.get("followup") or {}).get("button_source") == "clarify_candidates_fallback" else []
+                text = next((str(c.get("question") or "").strip() for c in cands[:2]
+                             if c.get("faq_id") == choice and str(c.get("question") or "").strip() in shown), None)
+                if not text:
+                    rec["skipped"] = "candidate_missing"
+                    rec["note"] = f"선택할 FAQ {choice}가 직전 답변의 비슷한 질문 버튼 {shown}에 없어 실행하지 않음"
+                    turns_out.append(rec)
+                    break
+                body["message"] = text
+                rec["sent"] = text
+                rec["clicked_from"] = list(shown)
         elif kind == "followup_click":
             idx = inp["button_index"]
             prev_type = (turns_out[-1].get("response") or {}).get("type") if turns_out else None
