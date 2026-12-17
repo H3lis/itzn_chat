@@ -522,6 +522,63 @@ OUT_OF_SCOPE_MESSAGE = (
     "문의하신 내용은 학교의 해당 업무 담당 부서에 문의해 주세요."
 )
 
+# 개선계획 4-2 (2026-12-17): 근거 검증이 보류(confidence=abstain)로 끝났는데 본문이 있으면
+# 단정형 요약을 앞에 두지 않는다. 화면 첫 줄(요약)에 근거 부족 안내와 확인할 원문 페이지를 보이고,
+# 원래 요약·본문은 '자세한 설명'(접힌 영역)으로 내린다. 노란 경고(warnings)는 화면에 안 뜨므로 본문에 넣는다.
+ABSTAIN_BODY_NOTICE = (
+    "자료에서 질문에 꼭 맞는 근거를 찾지 못해 확답드리기 어렵습니다. "
+    "아래는 관련 자료에 나온 내용이니 원문을 직접 확인해 주세요."
+)
+_SUMMARY_RE = re.compile(r"<summary>(.*?)</summary>", re.DOTALL | re.IGNORECASE)
+_DETAILS_RE = re.compile(r"<details>(.*?)</details>", re.DOTALL | re.IGNORECASE)
+_DOC_NAME_LEAD_RE = re.compile(r"^(?:[★☆※\s.]+|\(첨부\)_?)+")
+
+
+def _source_pages_line(evidence: list[dict] | None, *, max_docs: int = 2, max_pages: int = 3) -> str:
+    """근거 순서대로 '확인할 원문: 「문서」 21·11·9쪽' 한 줄. 근거가 없으면 빈 문자열."""
+    order: list[str] = []
+    pages: dict[str, list[int]] = {}
+    for ev in evidence or []:
+        name = str(ev.get("document_name") or "").strip()
+        num = ev.get("page_number")
+        if not name or num in (None, ""):
+            continue
+        try:
+            num = int(num)
+        except (TypeError, ValueError):
+            continue
+        if name not in pages:
+            if len(order) >= max_docs:
+                continue
+            order.append(name)
+            pages[name] = []
+        if num not in pages[name] and len(pages[name]) < max_pages:
+            pages[name].append(num)
+    parts = []
+    for name in order:
+        stem = name.rsplit(".", 1)[0] if "." in name else name
+        stem = _DOC_NAME_LEAD_RE.sub("", stem).replace("_", " ").strip() or stem
+        parts.append(f"「{stem}」 " + "·".join(str(n) for n in pages[name]) + "쪽")
+    return ("확인할 원문: " + ", ".join(parts)) if parts else ""
+
+
+def hedge_abstain_answer(answer: str, evidence: list[dict] | None) -> str:
+    """보류 판정 답변을 단정형으로 보이지 않게 바꾼다(요약 자리에 안내·원문 페이지)."""
+    text = str(answer or "")
+    if not text.strip() or ABSTAIN_BODY_NOTICE in text:
+        return text
+    head = ABSTAIN_BODY_NOTICE
+    line = _source_pages_line(evidence)
+    if line:
+        head += "\n" + line
+    sm, dm = _SUMMARY_RE.search(text), _DETAILS_RE.search(text)
+    if sm and dm and sm.start() < dm.start():
+        old_summary, old_details = sm.group(1).strip(), dm.group(1).strip()
+        moved = "\n\n".join(x for x in ("관련 자료 내용:\n" + old_summary if old_summary else "", old_details) if x)
+        return (text[:sm.start()] + f"<summary>\n{head}\n</summary>" + text[sm.end():dm.start()]
+                + f"<details>\n{moved}\n</details>" + text[dm.end():])
+    return f"{head}\n\n{text.strip()}"
+
 
 class EmptyInputError(Exception):
     """빈 자유 입력."""
@@ -2011,6 +2068,9 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
 
         out["seen_faq_ids"] = seen_fids
         out["seen_questions"] = seen_qs
+
+        if route == "rag3x" and out.get("confidence") == "abstain" and out.get("final_answer"):
+            out["final_answer"] = hedge_abstain_answer(out["final_answer"], out.get("evidence"))
 
         # 대화 메모리: 상담봇 최종 답변을 이력에 추가(빈 답변/시나리오 메뉴 텍스트도 포함).
         ans_text = out.get("final_answer")
