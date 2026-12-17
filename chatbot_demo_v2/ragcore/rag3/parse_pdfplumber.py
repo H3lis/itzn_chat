@@ -14,6 +14,7 @@ import pdfplumber
 from .config import Config
 from .imaging import crop_norm_bbox, save_jpeg
 from .parse import DocumentInfo, PageRecord
+from .table_overrides import extract_with_override, override_spec
 from .utils import doc_slug
 
 logger = logging.getLogger(__name__)
@@ -140,6 +141,13 @@ def parse_pdf_pdfplumber(abs_path: Path, rel_path: str, config: Config) -> Docum
                 text, tables_md, table_bbox_norm, two_up = _extract_page(pl_page)
             except Exception as e:
                 logger.warning("%s p%d pdfplumber 추출 실패: %s", rel_path, page_num, e)
+            spec = override_spec(slug, page_num)
+            if spec:  # 셀 구조를 놓치는 표: 지정 경계로 다시 읽는다(table_overrides.py)
+                try:
+                    text, table_md, table_bbox_norm = extract_with_override(plumber_doc.pages[i], spec)
+                    tables_md = [table_md]
+                except Exception as e:  # noqa: BLE001
+                    logger.warning("%s p%d 표 보정 실패(기본 추출 유지): %s", rel_path, page_num, e)
 
             if len(text.strip()) > 50:
                 text_page_count += 1

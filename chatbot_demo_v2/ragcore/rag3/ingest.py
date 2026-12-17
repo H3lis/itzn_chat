@@ -67,7 +67,7 @@ def _load_source_manifest(config: Config, slug: str) -> DocumentInfo | None:
                                  for p in data["pages"]]
                 return DocumentInfo(**data)
             except Exception as e:
-                logger.debug("[%s] manifest 로드 실패 (%s): %s", slug, path, e)
+                logger.warning("[%s] manifest 로드 실패 — 다음 후보로 넘어감 (%s): %s", slug, path, e)
     return None
 
 

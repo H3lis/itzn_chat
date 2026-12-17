@@ -77,11 +77,39 @@ def ds5_detail(results):
     return rows
 
 
+DATASET = Path(__file__).resolve().parents[2] / "테스트데이터_본시험" / "e2e_golden_dataset.jsonl"
+
+
+def current_labels():
+    """현재 데이터셋의 DS-5A 정답 라벨(numeric_claims, evidence_any). 실행 결과에는 실행 당시 라벨이 복사돼
+    있어, 라벨을 정정하면(2026-12-18 MT_DS5A_023) 지난 실행도 정정된 라벨로 다시 판정해야 한다."""
+    out = {}
+    if not DATASET.is_file():
+        return out
+    for line in DATASET.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        s = json.loads(line)
+        for t in s.get("turns") or []:
+            exp = t.get("expected") or {}
+            if "numeric_claims" in exp or "evidence_any" in exp:
+                out[(s["session_id"], t.get("turn_index"))] = exp
+    return out
+
+
 def load_run(spec):
     folder, label = spec.rsplit(":", 1)
     folder = Path(folder)
     scores = json.loads((folder / "auto_scores.json").read_text(encoding="utf-8"))
     results = [json.loads(l) for l in (folder / f"results_{label}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    labels = current_labels()
+    for r in results:
+        for t in r["turns"]:
+            cur = labels.get((r["session_id"], t.get("turn_index")))
+            if cur:
+                for k in ("numeric_claims", "evidence_any"):
+                    if k in cur:
+                        t["expected"][k] = cur[k]
     return scores, results
 
 
