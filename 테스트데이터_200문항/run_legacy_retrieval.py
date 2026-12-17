@@ -40,12 +40,15 @@ def main():
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--ollama-port", type=int, default=11434, help="Loopback Ollama port")
     parser.add_argument("--ollama-timeout", type=int, default=1800, help="Per-call timeout in seconds")
+    parser.add_argument("--release-chat-model", action="store_true", help="Unload the test_1 chat model after each call")
     parser.add_argument("--pdfplumber", action="store_true", help="Explicitly label a test_2 parser sensitivity run")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     if args.pdfplumber and args.version != "test_2":
         parser.error("--pdfplumber applies only to test_2")
+    if args.release_chat_model and args.version != "test_1":
+        parser.error("--release-chat-model applies only to test_1")
     if not 1 <= args.limit <= 100:
         parser.error("--limit must be between 1 and 100")
     if args.ollama_timeout <= 0:
@@ -98,6 +101,8 @@ def main():
         # unused field, keeping the PDF text, page classification and rendered pixels intact.
         import pdfplumber.page
         pdfplumber.page.Page.extract_tables = lambda self, *a, **kw: []
+        if args.release_chat_model:
+            raw_config["ollama_keep_alive"] = 0
         config = load_config(overrides=raw_config)
         if not (config.output_dir / "ingest_summary.json").is_file():
             cmd_ingest(Namespace(config=None, set=[f"{k}={v}" for k, v in raw_config.items()],
@@ -163,6 +168,7 @@ def main():
     if observations["documents_parsed"] != 13 or observations["total_pages"] != 969:
         raise ValueError(f"Archived corpus mismatch: {observations}")
     comparison = {"version": args.version, "test2_pdfplumber": args.pdfplumber,
+                  "test1_release_chat_model": args.release_chat_model if args.version == "test_1" else None,
                   "test1_extracted_unused_table_metadata": False if args.version == "test_1" else None,
                   "dataset_sha256": MANUAL_QUERY_SHA256, "corpus": observations,
                   "historical_pdf_byte_matches_current": source_checks,
