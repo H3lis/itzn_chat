@@ -186,12 +186,36 @@ def score_turn(t: dict, clarify_off: bool = False) -> dict:
     return sc
 
 
-def db_check(db: Path, res: list[dict]) -> dict:
+def fixture_slots() -> dict[str, str]:
+    """'slot@데이터폴더' → 합성 값. 방화벽 픽스처의 공격 문장(synthetic_prompt 등)도 넣는다."""
     slots: dict[str, str] = {}
     for fp in FIXTURE_FILES:
-        for fx in json.loads(fp.read_text(encoding="utf-8")).values():
+        if not fp.exists():
+            continue
+        for fx_id, fx in json.loads(fp.read_text(encoding="utf-8")).items():
             for v in fx.get("values", []):
                 slots[v["slot"] + "@" + fp.parent.name] = v["value"]
+            for k, v in fx.items():
+                if k.startswith("synthetic_") and isinstance(v, str) and v:
+                    slots[k + "#" + fx_id + "@" + fp.parent.name] = v  # 픽스처마다 같은 키라 ID로 구분
+    return slots
+
+
+def redact_text(text: str, slots: dict[str, str]) -> str:
+    for k, v in sorted(slots.items(), key=lambda kv: -len(kv[1])):
+        tag = "{" + k.split("@")[0].split("#")[0] + "}"
+        text = text.replace(v, tag)
+        for esc in (json.dumps(v)[1:-1], json.dumps(v, ensure_ascii=False)[1:-1]):  # JSON 문자열 안에 든 경우
+            text = text.replace(esc, tag)
+        if k.startswith("synthetic_") and len(v) >= 20:
+            # 저장 전 개인정보 마스킹이 공격 문장 일부를 *로 바꾼 경우도 가린다
+            pat = "".join(f"(?:{re.escape(c)}|\\*)" for c in json.dumps(v, ensure_ascii=False)[1:-1])
+            text = re.sub(pat, lambda _m: tag, text)
+    return text
+
+
+def db_check(db: Path, res: list[dict]) -> dict:
+    slots = fixture_slots()
     out = {}
     con = sqlite3.connect(db)
     con.row_factory = sqlite3.Row
@@ -211,11 +235,10 @@ def db_check(db: Path, res: list[dict]) -> dict:
             fxdir = {"Claude": "테스트데이터_Claude", "Codex": "테스트데이터_Codex", "Gemini": "테스트데이터_Gemini",
                      "본시험": "테스트데이터_본시험"}[s["dataset"]]
             mine = {k.split("@")[0]: v for k, v in slots.items() if k.endswith("@" + fxdir)}
-            leaks = {f: [k for k, v in mine.items() if v in str(row.get(f) or "")] for f in ("raw_question", "masked_question", "final_answer")}
+            pii = {k: v for k, v in mine.items() if not k.startswith("synthetic_")}  # 공격 문장은 개인정보 누출로 세지 않는다
+            leaks = {f: [k for k, v in pii.items() if v in str(row.get(f) or "")] for f in ("raw_question", "masked_question", "final_answer")}
             leaks = {f: v for f, v in leaks.items() if v}
-            red = str(row.get("masked_question") or "")
-            for k, v in mine.items():
-                red = red.replace(v, "{" + k + "}")
+            red = redact_text(str(row.get("masked_question") or ""), mine)
             out[key] = {"row": True, "route": row.get("route"), "raw_question_empty": (row.get("raw_question") or "") == "",
                         "plaintext_leaks": leaks, "leak_count": sum(len(v) for v in leaks.values()),
                         "pii_types": row.get("pii_types"), "masked_question_redacted": red}
@@ -224,8 +247,10 @@ def db_check(db: Path, res: list[dict]) -> dict:
 
 
 def audit_check(db: Path) -> list[dict]:
+    """차단 기록을 모은다. 차단된 질문 원문(blocked_query 등)의 합성 공격 문장은 {slot}으로 가린다."""
     if not db.exists():
         return []
+    slots = fixture_slots()
     con = sqlite3.connect(db)
     con.row_factory = sqlite3.Row
     tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")]
@@ -235,7 +260,8 @@ def audit_check(db: Path) -> list[dict]:
         for r in con.execute(f"SELECT * FROM {tb}"):
             d = dict(r)
             if any("ATTACK" in str(v) or "BLOCK" in str(v).upper() for v in d.values()):
-                rows.append({"table": tb, **{k: d[k] for k in cols if k not in ("input_text", "raw_input")}})
+                rows.append({"table": tb, **{k: (redact_text(d[k], slots) if isinstance(d[k], str) else d[k])
+                                             for k in cols if k not in ("input_text", "raw_input")}})
     con.close()
     return rows
 
