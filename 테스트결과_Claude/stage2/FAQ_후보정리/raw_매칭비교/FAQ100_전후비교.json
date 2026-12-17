@@ -1,0 +1,2404 @@
+{
+ "old": {
+  "FAQ_CT_001": {
+   "decision": "reject_low_score",
+   "id": "스쿨넷:3",
+   "best": 0.339,
+   "second": 0.212,
+   "cands": [
+    "스쿨넷:3",
+    "유무선통합관제:37"
+   ],
+   "expected": "스쿨넷:3"
+  },
+  "FAQ_CT_002": {
+   "decision": "reject_ambiguous",
+   "id": "스쿨넷:4",
+   "best": 1.0,
+   "second": 0.998,
+   "cands": [
+    "스쿨넷:4",
+    "스쿨넷:39"
+   ],
+   "expected": "스쿨넷:4"
+  },
+  "FAQ_CT_003": {
+   "decision": "accept",
+   "id": "스쿨넷:9",
+   "best": 0.994,
+   "second": 0.452,
+   "cands": [
+    "스쿨넷:9",
+    "스쿨넷:8"
+   ],
+   "expected": "스쿨넷:9"
+  },
+  "FAQ_CT_004": {
+   "decision": "accept",
+   "id": "스쿨넷:10",
+   "best": 1.0,
+   "second": 0.038,
+   "cands": [
+    "스쿨넷:10",
+    "스쿨넷:8"
+   ],
+   "expected": "스쿨넷:10"
+  },
+  "FAQ_CT_005": {
+   "decision": "accept",
+   "id": "스쿨넷:11",
+   "best": 0.998,
+   "second": 0.174,
+   "cands": [
+    "스쿨넷:11",
+    "스쿨넷:13"
+   ],
+   "expected": "스쿨넷:11"
+  },
+  "FAQ_CT_006": {
+   "decision": "accept",
+   "id": "스쿨넷:12",
+   "best": 0.998,
+   "second": 0.874,
+   "cands": [
+    "스쿨넷:12",
+    "스쿨넷:11"
+   ],
+   "expected": "스쿨넷:12"
+  },
+  "FAQ_CT_007": {
+   "decision": "accept",
+   "id": "스쿨넷:14",
+   "best": 0.995,
+   "second": 0.023,
+   "cands": [
+    "스쿨넷:14",
+    "무선망:77"
+   ],
+   "expected": "스쿨넷:14"
+  },
+  "FAQ_CT_008": {
+   "decision": "accept",
+   "id": "스쿨넷:15",
+   "best": 0.981,
+   "second": 0.023,
+   "cands": [
+    "스쿨넷:15",
+    "학내망:10"
+   ],
+   "expected": "스쿨넷:15"
+  },
+  "FAQ_CT_009": {
+   "decision": "accept",
+   "id": "스쿨넷:17",
+   "best": 0.896,
+   "second": 0.044,
+   "cands": [
+    "스쿨넷:17",
+    "무선망:14"
+   ],
+   "expected": "스쿨넷:17"
+  },
+  "FAQ_CT_010": {
+   "decision": "accept",
+   "id": "스쿨넷:18",
+   "best": 0.905,
+   "second": 0.001,
+   "cands": [
+    "스쿨넷:18",
+    "무선망:83"
+   ],
+   "expected": "스쿨넷:18"
+  },
+  "FAQ_CT_011": {
+   "decision": "reject_low_score",
+   "id": "스쿨넷:19",
+   "best": 0.036,
+   "second": 0.005,
+   "cands": [
+    "스쿨넷:19",
+    "학내망:11"
+   ],
+   "expected": "스쿨넷:19"
+  },
+  "FAQ_CT_012": {
+   "decision": "accept",
+   "id": "스쿨넷:20",
+   "best": 0.999,
+   "second": 0.976,
+   "cands": [
+    "스쿨넷:20",
+    "학내망:10"
+   ],
+   "expected": "스쿨넷:20"
+  },
+  "FAQ_CT_013": {
+   "decision": "accept",
+   "id": "스쿨넷:21",
+   "best": 0.993,
+   "second": 0.001,
+   "cands": [
+    "스쿨넷:21",
+    "학내망:49"
+   ],
+   "expected": "스쿨넷:21"
+  },
+  "FAQ_CT_014": {
+   "decision": "accept",
+   "id": "스쿨넷:22",
+   "best": 1.0,
+   "second": 0.89,
+   "cands": [
+    "스쿨넷:22",
+    "스쿨넷:3"
+   ],
+   "expected": "스쿨넷:22"
+  },
+  "FAQ_CT_015": {
+   "decision": "accept",
+   "id": "스쿨넷:23",
+   "best": 0.974,
+   "second": 0.005,
+   "cands": [
+    "스쿨넷:23",
+    "스쿨넷:22"
+   ],
+   "expected": "스쿨넷:23"
+  },
+  "FAQ_CT_016": {
+   "decision": "reject_ambiguous",
+   "id": "스쿨넷:24",
+   "best": 0.999,
+   "second": 0.999,
+   "cands": [
+    "스쿨넷:24",
+    "유무선통합관제:23"
+   ],
+   "expected": "스쿨넷:24"
+  },
+  "FAQ_CT_017": {
+   "decision": "accept",
+   "id": "스쿨넷:25",
+   "best": 1.0,
+   "second": 0.001,
+   "cands": [
+    "스쿨넷:25",
+    "유무선통합관제:49"
+   ],
+   "expected": "스쿨넷:25"
+  },
+  "FAQ_CT_018": {
+   "decision": "accept",
+   "id": "스쿨넷:26",
+   "best": 0.955,
+   "second": 0.042,
+   "cands": [
+    "스쿨넷:26",
+    "학내망:40"
+   ],
+   "expected": "스쿨넷:26"
+  },
+  "FAQ_CT_019": {
+   "decision": "accept",
+   "id": "스쿨넷:27",
+   "best": 0.993,
+   "second": 0.166,
+   "cands": [
+    "스쿨넷:27",
+    "스쿨넷:5"
+   ],
+   "expected": "스쿨넷:27"
+  },
+  "FAQ_CT_020": {
+   "decision": "accept",
+   "id": "스쿨넷:29",
+   "best": 1.0,
+   "second": 0.191,
+   "cands": [
+    "스쿨넷:29",
+    "스쿨넷:6"
+   ],
+   "expected": "스쿨넷:29"
+  },
+  "FAQ_CT_021": {
+   "decision": "accept",
+   "id": "스쿨넷:30",
+   "best": 1.0,
+   "second": 0.179,
+   "cands": [
+    "스쿨넷:30",
+    "학내망:11"
+   ],
+   "expected": "스쿨넷:30"
+  },
+  "FAQ_CT_022": {
+   "decision": "accept",
+   "id": "스쿨넷:35",
+   "best": 1.0,
+   "second": 0.424,
+   "cands": [
+    "스쿨넷:35",
+    "학내망:11"
+   ],
+   "expected": "스쿨넷:35"
+  },
+  "FAQ_CT_023": {
+   "decision": "accept",
+   "id": "스쿨넷:38",
+   "best": 0.969,
+   "second": 0.375,
+   "cands": [
+    "스쿨넷:38",
+    "스쿨넷:12"
+   ],
+   "expected": "스쿨넷:38"
+  },
+  "FAQ_CT_024": {
+   "decision": "accept",
+   "id": "스쿨넷:41",
+   "best": 0.975,
+   "second": 0.285,
+   "cands": [
+    "스쿨넷:41",
+    "스쿨넷:40"
+   ],
+   "expected": "스쿨넷:41"
+  },
+  "FAQ_CT_025": {
+   "decision": "accept",
+   "id": "학내망:4",
+   "best": 0.985,
+   "second": 0.635,
+   "cands": [
+    "학내망:4",
+    "무선망:41"
+   ],
+   "expected": "학내망:4"
+  },
+  "FAQ_CT_026": {
+   "decision": "accept",
+   "id": "학내망:6",
+   "best": 0.968,
+   "second": 0.532,
+   "cands": [
+    "학내망:6",
+    "학내망:11"
+   ],
+   "expected": "학내망:6"
+  },
+  "FAQ_CT_027": {
+   "decision": "accept",
+   "id": "학내망:8",
+   "best": 0.941,
+   "second": 0.092,
+   "cands": [
+    "학내망:8",
+    "스쿨넷:11"
+   ],
+   "expected": "학내망:8"
+  },
+  "FAQ_CT_028": {
+   "decision": "accept",
+   "id": "학내망:9",
+   "best": 0.977,
+   "second": 0.126,
+   "cands": [
+    "학내망:9",
+    "학내망:5"
+   ],
+   "expected": "학내망:9"
+  },
+  "FAQ_CT_029": {
+   "decision": "accept",
+   "id": "학내망:11",
+   "best": 0.996,
+   "second": 0.935,
+   "cands": [
+    "학내망:11",
+    "학내망:10"
+   ],
+   "expected": "학내망:11"
+  },
+  "FAQ_CT_030": {
+   "decision": "accept",
+   "id": "학내망:12",
+   "best": 1.0,
+   "second": 0.888,
+   "cands": [
+    "학내망:12",
+    "유무선통합관제:23"
+   ],
+   "expected": "학내망:12"
+  },
+  "FAQ_CT_031": {
+   "decision": "reject_low_score",
+   "id": "학내망:14",
+   "best": 0.447,
+   "second": 0.0,
+   "cands": [
+    "학내망:14",
+    "학내망:2"
+   ],
+   "expected": "학내망:14"
+  },
+  "FAQ_CT_032": {
+   "decision": "accept",
+   "id": "학내망:10",
+   "best": 0.99,
+   "second": 0.561,
+   "cands": [
+    "학내망:10",
+    "학내망:17"
+   ],
+   "expected": "학내망:17"
+  },
+  "FAQ_CT_033": {
+   "decision": "accept",
+   "id": "학내망:18",
+   "best": 1.0,
+   "second": 0.061,
+   "cands": [
+    "학내망:18",
+    "학내망:25"
+   ],
+   "expected": "학내망:18"
+  },
+  "FAQ_CT_034": {
+   "decision": "accept",
+   "id": "학내망:19",
+   "best": 1.0,
+   "second": 0.003,
+   "cands": [
+    "학내망:19",
+    "학내망:14"
+   ],
+   "expected": "학내망:19"
+  },
+  "FAQ_CT_035": {
+   "decision": "accept",
+   "id": "학내망:21",
+   "best": 0.995,
+   "second": 0.002,
+   "cands": [
+    "학내망:21",
+    "무선망:24"
+   ],
+   "expected": "학내망:21"
+  },
+  "FAQ_CT_036": {
+   "decision": "accept",
+   "id": "학내망:22",
+   "best": 1.0,
+   "second": 0.043,
+   "cands": [
+    "학내망:22",
+    "무선망:26"
+   ],
+   "expected": "학내망:22"
+  },
+  "FAQ_CT_037": {
+   "decision": "reject_ambiguous",
+   "id": "스쿨넷:24",
+   "best": 0.858,
+   "second": 0.76,
+   "cands": [
+    "스쿨넷:24",
+    "학내망:23"
+   ],
+   "expected": "학내망:23"
+  },
+  "FAQ_CT_038": {
+   "decision": "accept",
+   "id": "학내망:24",
+   "best": 0.973,
+   "second": 0.0,
+   "cands": [
+    "학내망:24",
+    "무선망:66"
+   ],
+   "expected": "학내망:24"
+  },
+  "FAQ_CT_039": {
+   "decision": "accept",
+   "id": "학내망:25",
+   "best": 1.0,
+   "second": 0.024,
+   "cands": [
+    "학내망:25",
+    "학내망:18"
+   ],
+   "expected": "학내망:25"
+  },
+  "FAQ_CT_040": {
+   "decision": "accept",
+   "id": "학내망:26",
+   "best": 1.0,
+   "second": 0.005,
+   "cands": [
+    "학내망:26",
+    "무선망:41"
+   ],
+   "expected": "학내망:26"
+  },
+  "FAQ_CT_041": {
+   "decision": "accept",
+   "id": "학내망:27",
+   "best": 1.0,
+   "second": 0.937,
+   "cands": [
+    "학내망:27",
+    "무선망:33"
+   ],
+   "expected": "학내망:27"
+  },
+  "FAQ_CT_042": {
+   "decision": "reject_low_score",
+   "id": "학내망:30",
+   "best": 0.176,
+   "second": 0.154,
+   "cands": [
+    "학내망:30",
+    "학내망:29"
+   ],
+   "expected": "학내망:30"
+  },
+  "FAQ_CT_043": {
+   "decision": "accept",
+   "id": "학내망:33",
+   "best": 1.0,
+   "second": 0.229,
+   "cands": [
+    "학내망:33",
+    "학내망:50"
+   ],
+   "expected": "학내망:33"
+  },
+  "FAQ_CT_044": {
+   "decision": "accept",
+   "id": "학내망:34",
+   "best": 0.957,
+   "second": 0.015,
+   "cands": [
+    "학내망:34",
+    "스쿨넷:37"
+   ],
+   "expected": "학내망:34"
+  },
+  "FAQ_CT_045": {
+   "decision": "reject_low_score",
+   "id": "학내망:38",
+   "best": 0.649,
+   "second": 0.099,
+   "cands": [
+    "학내망:38",
+    "학내망:23"
+   ],
+   "expected": "학내망:38"
+  },
+  "FAQ_CT_046": {
+   "decision": "accept",
+   "id": "학내망:39",
+   "best": 1.0,
+   "second": 0.001,
+   "cands": [
+    "학내망:39",
+    "학내망:40"
+   ],
+   "expected": "학내망:39"
+  },
+  "FAQ_CT_047": {
+   "decision": "accept",
+   "id": "학내망:42",
+   "best": 0.996,
+   "second": 0.736,
+   "cands": [
+    "학내망:42",
+    "무선망:34"
+   ],
+   "expected": "학내망:42"
+  },
+  "FAQ_CT_048": {
+   "decision": "accept",
+   "id": "학내망:46",
+   "best": 0.977,
+   "second": 0.027,
+   "cands": [
+    "학내망:46",
+    "유무선통합관제:8"
+   ],
+   "expected": "학내망:46"
+  },
+  "FAQ_CT_049": {
+   "decision": "accept",
+   "id": "무선망:2",
+   "best": 0.999,
+   "second": 0.968,
+   "cands": [
+    "무선망:2",
+    "학내망:2"
+   ],
+   "expected": "무선망:2"
+  },
+  "FAQ_CT_050": {
+   "decision": "accept",
+   "id": "무선망:7",
+   "best": 1.0,
+   "second": 0.645,
+   "cands": [
+    "무선망:7",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:7"
+  },
+  "FAQ_CT_051": {
+   "decision": "accept",
+   "id": "무선망:8",
+   "best": 1.0,
+   "second": 0.496,
+   "cands": [
+    "무선망:8",
+    "무선망:6"
+   ],
+   "expected": "무선망:8"
+  },
+  "FAQ_CT_052": {
+   "decision": "accept",
+   "id": "무선망:9",
+   "best": 0.981,
+   "second": 0.051,
+   "cands": [
+    "무선망:9",
+    "무선망:11"
+   ],
+   "expected": "무선망:9"
+  },
+  "FAQ_CT_053": {
+   "decision": "reject_low_score",
+   "id": "무선망:11",
+   "best": 0.257,
+   "second": 0.021,
+   "cands": [
+    "무선망:11",
+    "무선망:9"
+   ],
+   "expected": "무선망:11"
+  },
+  "FAQ_CT_054": {
+   "decision": "accept",
+   "id": "무선망:12",
+   "best": 0.983,
+   "second": 0.125,
+   "cands": [
+    "무선망:12",
+    "무선망:42"
+   ],
+   "expected": "무선망:12"
+  },
+  "FAQ_CT_055": {
+   "decision": "accept",
+   "id": "무선망:14",
+   "best": 0.987,
+   "second": 0.041,
+   "cands": [
+    "무선망:14",
+    "학내망:2"
+   ],
+   "expected": "무선망:14"
+  },
+  "FAQ_CT_056": {
+   "decision": "reject_low_score",
+   "id": "무선망:15",
+   "best": 0.371,
+   "second": 0.053,
+   "cands": [
+    "무선망:15",
+    "무선망:48"
+   ],
+   "expected": "무선망:15"
+  },
+  "FAQ_CT_057": {
+   "decision": "accept",
+   "id": "무선망:18",
+   "best": 0.983,
+   "second": 0.032,
+   "cands": [
+    "무선망:18",
+    "학내망:12"
+   ],
+   "expected": "무선망:18"
+  },
+  "FAQ_CT_058": {
+   "decision": "accept",
+   "id": "무선망:20",
+   "best": 1.0,
+   "second": 0.127,
+   "cands": [
+    "무선망:20",
+    "무선망:45"
+   ],
+   "expected": "무선망:20"
+  },
+  "FAQ_CT_059": {
+   "decision": "accept",
+   "id": "무선망:21",
+   "best": 0.994,
+   "second": 0.001,
+   "cands": [
+    "무선망:21",
+    "스쿨넷:13"
+   ],
+   "expected": "무선망:21"
+  },
+  "FAQ_CT_060": {
+   "decision": "accept",
+   "id": "무선망:23",
+   "best": 1.0,
+   "second": 0.604,
+   "cands": [
+    "무선망:23",
+    "무선망:37"
+   ],
+   "expected": "무선망:23"
+  },
+  "FAQ_CT_061": {
+   "decision": "accept",
+   "id": "무선망:25",
+   "best": 1.0,
+   "second": 0.036,
+   "cands": [
+    "무선망:25",
+    "무선망:24"
+   ],
+   "expected": "무선망:25"
+  },
+  "FAQ_CT_062": {
+   "decision": "accept",
+   "id": "무선망:28",
+   "best": 0.998,
+   "second": 0.322,
+   "cands": [
+    "무선망:28",
+    "무선망:6"
+   ],
+   "expected": "무선망:28"
+  },
+  "FAQ_CT_063": {
+   "decision": "accept",
+   "id": "무선망:30",
+   "best": 1.0,
+   "second": 0.001,
+   "cands": [
+    "무선망:30",
+    "무선망:17"
+   ],
+   "expected": "무선망:30"
+  },
+  "FAQ_CT_064": {
+   "decision": "accept",
+   "id": "무선망:31",
+   "best": 0.867,
+   "second": 0.001,
+   "cands": [
+    "무선망:31",
+    "스쿨넷:32"
+   ],
+   "expected": "무선망:31"
+  },
+  "FAQ_CT_065": {
+   "decision": "accept",
+   "id": "무선망:32",
+   "best": 1.0,
+   "second": 0.273,
+   "cands": [
+    "무선망:32",
+    "학내망:35"
+   ],
+   "expected": "무선망:32"
+  },
+  "FAQ_CT_066": {
+   "decision": "accept",
+   "id": "무선망:34",
+   "best": 0.991,
+   "second": 0.597,
+   "cands": [
+    "무선망:34",
+    "무선망:11"
+   ],
+   "expected": "무선망:34"
+  },
+  "FAQ_CT_067": {
+   "decision": "accept",
+   "id": "무선망:35",
+   "best": 0.975,
+   "second": 0.022,
+   "cands": [
+    "무선망:35",
+    "학내망:16"
+   ],
+   "expected": "무선망:35"
+  },
+  "FAQ_CT_068": {
+   "decision": "reject_ambiguous",
+   "id": "무선망:36",
+   "best": 0.978,
+   "second": 0.924,
+   "cands": [
+    "무선망:36",
+    "무선망:2"
+   ],
+   "expected": "무선망:36"
+  },
+  "FAQ_CT_069": {
+   "decision": "reject_ambiguous",
+   "id": "학내망:10",
+   "best": 0.856,
+   "second": 0.811,
+   "cands": [
+    "학내망:10",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:42"
+  },
+  "FAQ_CT_070": {
+   "decision": "reject_low_score",
+   "id": "무선망:43",
+   "best": 0.755,
+   "second": 0.44,
+   "cands": [
+    "무선망:43",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:43"
+  },
+  "FAQ_CT_071": {
+   "decision": "accept",
+   "id": "무선망:44",
+   "best": 0.998,
+   "second": 0.003,
+   "cands": [
+    "무선망:44",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:44"
+  },
+  "FAQ_CT_072": {
+   "decision": "accept",
+   "id": "무선망:47",
+   "best": 0.992,
+   "second": 0.011,
+   "cands": [
+    "무선망:47",
+    "유무선통합관제:26"
+   ],
+   "expected": "무선망:47"
+  },
+  "FAQ_CT_073": {
+   "decision": "accept",
+   "id": "무선망:51",
+   "best": 0.998,
+   "second": 0.009,
+   "cands": [
+    "무선망:51",
+    "무선망:3"
+   ],
+   "expected": "무선망:51"
+  },
+  "FAQ_CT_074": {
+   "decision": "accept",
+   "id": "무선망:55",
+   "best": 0.988,
+   "second": 0.004,
+   "cands": [
+    "무선망:55",
+    "무선망:52"
+   ],
+   "expected": "무선망:55"
+  },
+  "FAQ_CT_075": {
+   "decision": "reject_low_score",
+   "id": "무선망:69",
+   "best": 0.465,
+   "second": 0.283,
+   "cands": [
+    "무선망:69",
+    "유무선통합관제:14"
+   ],
+   "expected": "무선망:69"
+  },
+  "FAQ_CT_076": {
+   "decision": "accept",
+   "id": "무선망:78",
+   "best": 0.989,
+   "second": 0.007,
+   "cands": [
+    "무선망:78",
+    "학내망:11"
+   ],
+   "expected": "무선망:78"
+  },
+  "FAQ_CT_077": {
+   "decision": "accept",
+   "id": "유무선통합관제:2",
+   "best": 1.0,
+   "second": 0.604,
+   "cands": [
+    "유무선통합관제:2",
+    "유무선통합관제:52"
+   ],
+   "expected": "유무선통합관제:2"
+  },
+  "FAQ_CT_078": {
+   "decision": "accept",
+   "id": "유무선통합관제:9",
+   "best": 0.878,
+   "second": 0.004,
+   "cands": [
+    "유무선통합관제:9",
+    "무선망:80"
+   ],
+   "expected": "유무선통합관제:9"
+  },
+  "FAQ_CT_079": {
+   "decision": "accept",
+   "id": "유무선통합관제:10",
+   "best": 1.0,
+   "second": 0.92,
+   "cands": [
+    "유무선통합관제:10",
+    "유무선통합관제:20"
+   ],
+   "expected": "유무선통합관제:10"
+  },
+  "FAQ_CT_080": {
+   "decision": "accept",
+   "id": "유무선통합관제:13",
+   "best": 0.998,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:13",
+    "유무선통합관제:50"
+   ],
+   "expected": "유무선통합관제:13"
+  },
+  "FAQ_CT_081": {
+   "decision": "accept",
+   "id": "유무선통합관제:14",
+   "best": 1.0,
+   "second": 0.121,
+   "cands": [
+    "유무선통합관제:14",
+    "학내망:10"
+   ],
+   "expected": "유무선통합관제:14"
+  },
+  "FAQ_CT_082": {
+   "decision": "accept",
+   "id": "유무선통합관제:15",
+   "best": 0.85,
+   "second": 0.031,
+   "cands": [
+    "유무선통합관제:15",
+    "유무선통합관제:33"
+   ],
+   "expected": "유무선통합관제:15"
+  },
+  "FAQ_CT_083": {
+   "decision": "accept",
+   "id": "유무선통합관제:18",
+   "best": 1.0,
+   "second": 0.013,
+   "cands": [
+    "유무선통합관제:18",
+    "유무선통합관제:29"
+   ],
+   "expected": "유무선통합관제:18"
+  },
+  "FAQ_CT_084": {
+   "decision": "accept",
+   "id": "유무선통합관제:19",
+   "best": 1.0,
+   "second": 0.056,
+   "cands": [
+    "유무선통합관제:19",
+    "유무선통합관제:18"
+   ],
+   "expected": "유무선통합관제:19"
+  },
+  "FAQ_CT_085": {
+   "decision": "accept",
+   "id": "유무선통합관제:20",
+   "best": 0.998,
+   "second": 0.437,
+   "cands": [
+    "유무선통합관제:20",
+    "유무선통합관제:10"
+   ],
+   "expected": "유무선통합관제:20"
+  },
+  "FAQ_CT_086": {
+   "decision": "accept",
+   "id": "유무선통합관제:23",
+   "best": 1.0,
+   "second": 0.886,
+   "cands": [
+    "유무선통합관제:23",
+    "유무선통합관제:37"
+   ],
+   "expected": "유무선통합관제:23"
+  },
+  "FAQ_CT_087": {
+   "decision": "accept",
+   "id": "유무선통합관제:24",
+   "best": 1.0,
+   "second": 0.035,
+   "cands": [
+    "유무선통합관제:24",
+    "유무선통합관제:26"
+   ],
+   "expected": "유무선통합관제:24"
+  },
+  "FAQ_CT_088": {
+   "decision": "accept",
+   "id": "유무선통합관제:26",
+   "best": 1.0,
+   "second": 0.118,
+   "cands": [
+    "유무선통합관제:26",
+    "유무선통합관제:24"
+   ],
+   "expected": "유무선통합관제:26"
+  },
+  "FAQ_CT_089": {
+   "decision": "accept",
+   "id": "유무선통합관제:27",
+   "best": 0.997,
+   "second": 0.0,
+   "cands": [
+    "유무선통합관제:27",
+    "무선망:76"
+   ],
+   "expected": "유무선통합관제:27"
+  },
+  "FAQ_CT_090": {
+   "decision": "accept",
+   "id": "유무선통합관제:28",
+   "best": 1.0,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:28",
+    "스쿨넷:13"
+   ],
+   "expected": "유무선통합관제:28"
+  },
+  "FAQ_CT_091": {
+   "decision": "accept",
+   "id": "유무선통합관제:30",
+   "best": 1.0,
+   "second": 0.0,
+   "cands": [
+    "유무선통합관제:30",
+    "스쿨넷:24"
+   ],
+   "expected": "유무선통합관제:30"
+  },
+  "FAQ_CT_092": {
+   "decision": "reject_low_score",
+   "id": "유무선통합관제:32",
+   "best": 0.151,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:32",
+    "유무선통합관제:48"
+   ],
+   "expected": "유무선통합관제:32"
+  },
+  "FAQ_CT_093": {
+   "decision": "accept",
+   "id": "유무선통합관제:33",
+   "best": 0.989,
+   "second": 0.269,
+   "cands": [
+    "유무선통합관제:33",
+    "유무선통합관제:15"
+   ],
+   "expected": "유무선통합관제:33"
+  },
+  "FAQ_CT_094": {
+   "decision": "accept",
+   "id": "유무선통합관제:34",
+   "best": 0.992,
+   "second": 0.001,
+   "cands": [
+    "유무선통합관제:34",
+    "유무선통합관제:48"
+   ],
+   "expected": "유무선통합관제:34"
+  },
+  "FAQ_CT_095": {
+   "decision": "accept",
+   "id": "유무선통합관제:37",
+   "best": 1.0,
+   "second": 0.945,
+   "cands": [
+    "유무선통합관제:37",
+    "유무선통합관제:23"
+   ],
+   "expected": "유무선통합관제:37"
+  },
+  "FAQ_CT_096": {
+   "decision": "accept",
+   "id": "유무선통합관제:39",
+   "best": 1.0,
+   "second": 0.906,
+   "cands": [
+    "유무선통합관제:39",
+    "유무선통합관제:37"
+   ],
+   "expected": "유무선통합관제:39"
+  },
+  "FAQ_CT_097": {
+   "decision": "reject_ambiguous",
+   "id": "유무선통합관제:42",
+   "best": 0.964,
+   "second": 0.862,
+   "cands": [
+    "유무선통합관제:42",
+    "스쿨넷:42"
+   ],
+   "expected": "유무선통합관제:42"
+  },
+  "FAQ_CT_098": {
+   "decision": "accept",
+   "id": "유무선통합관제:44",
+   "best": 0.998,
+   "second": 0.001,
+   "cands": [
+    "유무선통합관제:44",
+    "스쿨넷:48"
+   ],
+   "expected": "유무선통합관제:44"
+  },
+  "FAQ_CT_099": {
+   "decision": "accept",
+   "id": "유무선통합관제:45",
+   "best": 1.0,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:45",
+    "유무선통합관제:46"
+   ],
+   "expected": "유무선통합관제:45"
+  },
+  "FAQ_CT_100": {
+   "decision": "accept",
+   "id": "유무선통합관제:46",
+   "best": 0.985,
+   "second": 0.002,
+   "cands": [
+    "유무선통합관제:46",
+    "유무선통합관제:47"
+   ],
+   "expected": "유무선통합관제:46"
+  },
+  "PROBE_wifi_settings": {
+   "decision": "accept",
+   "id": "유무선통합관제:11",
+   "best": 0.992,
+   "second": 0.95,
+   "cands": [
+    "유무선통합관제:11",
+    "학내망:29"
+   ],
+   "expected": null
+  },
+  "PROBE_new_ap": {
+   "decision": "reject_low_score",
+   "id": "학내망:29",
+   "best": 0.436,
+   "second": 0.245,
+   "cands": [
+    "학내망:29",
+    "유무선통합관제:11"
+   ],
+   "expected": null
+  },
+  "PROBE_speed_measure": {
+   "decision": "accept",
+   "id": "유무선통합관제:23",
+   "best": 0.996,
+   "second": 0.984,
+   "cands": [
+    "유무선통합관제:23",
+    "학내망:12"
+   ],
+   "expected": null
+  },
+  "PROBE_old_ip": {
+   "decision": "accept",
+   "id": "학내망:29",
+   "best": 1.0,
+   "second": 0.923,
+   "cands": [
+    "학내망:29",
+    "스쿨넷:29"
+   ],
+   "expected": null
+  },
+  "PROBE_old_speed": {
+   "decision": "accept",
+   "id": "유무선통합관제:23",
+   "best": 1.0,
+   "second": 0.699,
+   "cands": [
+    "유무선통합관제:23",
+    "유무선통합관제:37"
+   ],
+   "expected": null
+  },
+  "PROBE_more_ap": {
+   "decision": "reject_low_score",
+   "id": "유무선통합관제:10",
+   "best": 0.079,
+   "second": 0.075,
+   "cands": [
+    "유무선통합관제:10",
+    "무선망:47"
+   ],
+   "expected": null
+  },
+  "PROBE_ip_self": {
+   "decision": "accept",
+   "id": "학내망:29",
+   "best": 0.968,
+   "second": 0.23,
+   "cands": [
+    "학내망:29",
+    "무선망:74"
+   ],
+   "expected": null
+  },
+  "PROBE_ap_expand": {
+   "decision": "reject_low_score",
+   "id": "유무선통합관제:40",
+   "best": 0.003,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:40",
+    "유무선통합관제:8"
+   ],
+   "expected": null
+  },
+  "PROBE_wifi_pw": {
+   "decision": "accept",
+   "id": "유무선통합관제:12",
+   "best": 0.992,
+   "second": 0.95,
+   "cands": [
+    "유무선통합관제:12",
+    "유무선통합관제:7"
+   ],
+   "expected": null
+  }
+ },
+ "new": {
+  "FAQ_CT_001": {
+   "decision": "reject_low_score",
+   "id": "스쿨넷:3",
+   "best": 0.339,
+   "second": 0.212,
+   "cands": [
+    "스쿨넷:3",
+    "유무선통합관제:37"
+   ],
+   "expected": "스쿨넷:3"
+  },
+  "FAQ_CT_002": {
+   "decision": "reject_ambiguous",
+   "id": "스쿨넷:4",
+   "best": 1.0,
+   "second": 0.998,
+   "cands": [
+    "스쿨넷:4",
+    "스쿨넷:39"
+   ],
+   "expected": "스쿨넷:4"
+  },
+  "FAQ_CT_003": {
+   "decision": "accept",
+   "id": "스쿨넷:9",
+   "best": 0.994,
+   "second": 0.452,
+   "cands": [
+    "스쿨넷:9",
+    "스쿨넷:8"
+   ],
+   "expected": "스쿨넷:9"
+  },
+  "FAQ_CT_004": {
+   "decision": "accept",
+   "id": "스쿨넷:10",
+   "best": 1.0,
+   "second": 0.038,
+   "cands": [
+    "스쿨넷:10",
+    "스쿨넷:8"
+   ],
+   "expected": "스쿨넷:10"
+  },
+  "FAQ_CT_005": {
+   "decision": "accept",
+   "id": "스쿨넷:11",
+   "best": 0.998,
+   "second": 0.174,
+   "cands": [
+    "스쿨넷:11",
+    "스쿨넷:13"
+   ],
+   "expected": "스쿨넷:11"
+  },
+  "FAQ_CT_006": {
+   "decision": "accept",
+   "id": "스쿨넷:12",
+   "best": 0.998,
+   "second": 0.874,
+   "cands": [
+    "스쿨넷:12",
+    "스쿨넷:11"
+   ],
+   "expected": "스쿨넷:12"
+  },
+  "FAQ_CT_007": {
+   "decision": "accept",
+   "id": "스쿨넷:14",
+   "best": 0.995,
+   "second": 0.023,
+   "cands": [
+    "스쿨넷:14",
+    "무선망:77"
+   ],
+   "expected": "스쿨넷:14"
+  },
+  "FAQ_CT_008": {
+   "decision": "accept",
+   "id": "스쿨넷:15",
+   "best": 0.981,
+   "second": 0.023,
+   "cands": [
+    "스쿨넷:15",
+    "학내망:10"
+   ],
+   "expected": "스쿨넷:15"
+  },
+  "FAQ_CT_009": {
+   "decision": "accept",
+   "id": "스쿨넷:17",
+   "best": 0.896,
+   "second": 0.044,
+   "cands": [
+    "스쿨넷:17",
+    "무선망:14"
+   ],
+   "expected": "스쿨넷:17"
+  },
+  "FAQ_CT_010": {
+   "decision": "accept",
+   "id": "스쿨넷:18",
+   "best": 0.905,
+   "second": 0.001,
+   "cands": [
+    "스쿨넷:18",
+    "무선망:83"
+   ],
+   "expected": "스쿨넷:18"
+  },
+  "FAQ_CT_011": {
+   "decision": "reject_low_score",
+   "id": "스쿨넷:19",
+   "best": 0.036,
+   "second": 0.005,
+   "cands": [
+    "스쿨넷:19",
+    "학내망:11"
+   ],
+   "expected": "스쿨넷:19"
+  },
+  "FAQ_CT_012": {
+   "decision": "accept",
+   "id": "스쿨넷:20",
+   "best": 0.999,
+   "second": 0.976,
+   "cands": [
+    "스쿨넷:20",
+    "학내망:10"
+   ],
+   "expected": "스쿨넷:20"
+  },
+  "FAQ_CT_013": {
+   "decision": "accept",
+   "id": "스쿨넷:21",
+   "best": 0.993,
+   "second": 0.001,
+   "cands": [
+    "스쿨넷:21",
+    "학내망:49"
+   ],
+   "expected": "스쿨넷:21"
+  },
+  "FAQ_CT_014": {
+   "decision": "accept",
+   "id": "스쿨넷:22",
+   "best": 1.0,
+   "second": 0.89,
+   "cands": [
+    "스쿨넷:22",
+    "스쿨넷:3"
+   ],
+   "expected": "스쿨넷:22"
+  },
+  "FAQ_CT_015": {
+   "decision": "accept",
+   "id": "스쿨넷:23",
+   "best": 0.974,
+   "second": 0.005,
+   "cands": [
+    "스쿨넷:23",
+    "스쿨넷:22"
+   ],
+   "expected": "스쿨넷:23"
+  },
+  "FAQ_CT_016": {
+   "decision": "accept",
+   "id": "스쿨넷:24",
+   "best": 0.999,
+   "second": 0.899,
+   "cands": [
+    "스쿨넷:24",
+    "유무선통합관제:37"
+   ],
+   "expected": "스쿨넷:24"
+  },
+  "FAQ_CT_017": {
+   "decision": "accept",
+   "id": "스쿨넷:25",
+   "best": 1.0,
+   "second": 0.001,
+   "cands": [
+    "스쿨넷:25",
+    "유무선통합관제:49"
+   ],
+   "expected": "스쿨넷:25"
+  },
+  "FAQ_CT_018": {
+   "decision": "accept",
+   "id": "스쿨넷:26",
+   "best": 0.955,
+   "second": 0.042,
+   "cands": [
+    "스쿨넷:26",
+    "학내망:40"
+   ],
+   "expected": "스쿨넷:26"
+  },
+  "FAQ_CT_019": {
+   "decision": "accept",
+   "id": "스쿨넷:27",
+   "best": 0.993,
+   "second": 0.166,
+   "cands": [
+    "스쿨넷:27",
+    "스쿨넷:5"
+   ],
+   "expected": "스쿨넷:27"
+  },
+  "FAQ_CT_020": {
+   "decision": "accept",
+   "id": "스쿨넷:29",
+   "best": 1.0,
+   "second": 0.191,
+   "cands": [
+    "스쿨넷:29",
+    "스쿨넷:6"
+   ],
+   "expected": "스쿨넷:29"
+  },
+  "FAQ_CT_021": {
+   "decision": "accept",
+   "id": "스쿨넷:30",
+   "best": 1.0,
+   "second": 0.179,
+   "cands": [
+    "스쿨넷:30",
+    "학내망:11"
+   ],
+   "expected": "스쿨넷:30"
+  },
+  "FAQ_CT_022": {
+   "decision": "accept",
+   "id": "스쿨넷:35",
+   "best": 1.0,
+   "second": 0.424,
+   "cands": [
+    "스쿨넷:35",
+    "학내망:11"
+   ],
+   "expected": "스쿨넷:35"
+  },
+  "FAQ_CT_023": {
+   "decision": "accept",
+   "id": "스쿨넷:38",
+   "best": 0.969,
+   "second": 0.375,
+   "cands": [
+    "스쿨넷:38",
+    "스쿨넷:12"
+   ],
+   "expected": "스쿨넷:38"
+  },
+  "FAQ_CT_024": {
+   "decision": "accept",
+   "id": "스쿨넷:41",
+   "best": 0.975,
+   "second": 0.285,
+   "cands": [
+    "스쿨넷:41",
+    "스쿨넷:40"
+   ],
+   "expected": "스쿨넷:41"
+  },
+  "FAQ_CT_025": {
+   "decision": "accept",
+   "id": "학내망:4",
+   "best": 0.985,
+   "second": 0.635,
+   "cands": [
+    "학내망:4",
+    "무선망:41"
+   ],
+   "expected": "학내망:4"
+  },
+  "FAQ_CT_026": {
+   "decision": "accept",
+   "id": "학내망:6",
+   "best": 0.968,
+   "second": 0.532,
+   "cands": [
+    "학내망:6",
+    "학내망:11"
+   ],
+   "expected": "학내망:6"
+  },
+  "FAQ_CT_027": {
+   "decision": "accept",
+   "id": "학내망:8",
+   "best": 0.941,
+   "second": 0.092,
+   "cands": [
+    "학내망:8",
+    "스쿨넷:11"
+   ],
+   "expected": "학내망:8"
+  },
+  "FAQ_CT_028": {
+   "decision": "accept",
+   "id": "학내망:9",
+   "best": 0.977,
+   "second": 0.126,
+   "cands": [
+    "학내망:9",
+    "학내망:5"
+   ],
+   "expected": "학내망:9"
+  },
+  "FAQ_CT_029": {
+   "decision": "accept",
+   "id": "학내망:11",
+   "best": 0.996,
+   "second": 0.935,
+   "cands": [
+    "학내망:11",
+    "학내망:10"
+   ],
+   "expected": "학내망:11"
+  },
+  "FAQ_CT_030": {
+   "decision": "accept",
+   "id": "학내망:12",
+   "best": 1.0,
+   "second": 0.814,
+   "cands": [
+    "학내망:12",
+    "학내망:8"
+   ],
+   "expected": "학내망:12"
+  },
+  "FAQ_CT_031": {
+   "decision": "reject_low_score",
+   "id": "학내망:14",
+   "best": 0.447,
+   "second": 0.0,
+   "cands": [
+    "학내망:14",
+    "학내망:2"
+   ],
+   "expected": "학내망:14"
+  },
+  "FAQ_CT_032": {
+   "decision": "accept",
+   "id": "학내망:10",
+   "best": 0.99,
+   "second": 0.561,
+   "cands": [
+    "학내망:10",
+    "학내망:17"
+   ],
+   "expected": "학내망:17"
+  },
+  "FAQ_CT_033": {
+   "decision": "accept",
+   "id": "학내망:18",
+   "best": 1.0,
+   "second": 0.061,
+   "cands": [
+    "학내망:18",
+    "학내망:25"
+   ],
+   "expected": "학내망:18"
+  },
+  "FAQ_CT_034": {
+   "decision": "accept",
+   "id": "학내망:19",
+   "best": 1.0,
+   "second": 0.003,
+   "cands": [
+    "학내망:19",
+    "학내망:14"
+   ],
+   "expected": "학내망:19"
+  },
+  "FAQ_CT_035": {
+   "decision": "accept",
+   "id": "학내망:21",
+   "best": 0.995,
+   "second": 0.002,
+   "cands": [
+    "학내망:21",
+    "무선망:24"
+   ],
+   "expected": "학내망:21"
+  },
+  "FAQ_CT_036": {
+   "decision": "accept",
+   "id": "학내망:22",
+   "best": 1.0,
+   "second": 0.043,
+   "cands": [
+    "학내망:22",
+    "무선망:26"
+   ],
+   "expected": "학내망:22"
+  },
+  "FAQ_CT_037": {
+   "decision": "reject_ambiguous",
+   "id": "스쿨넷:24",
+   "best": 0.858,
+   "second": 0.76,
+   "cands": [
+    "스쿨넷:24",
+    "학내망:23"
+   ],
+   "expected": "학내망:23"
+  },
+  "FAQ_CT_038": {
+   "decision": "accept",
+   "id": "학내망:24",
+   "best": 0.973,
+   "second": 0.0,
+   "cands": [
+    "학내망:24",
+    "무선망:66"
+   ],
+   "expected": "학내망:24"
+  },
+  "FAQ_CT_039": {
+   "decision": "accept",
+   "id": "학내망:25",
+   "best": 1.0,
+   "second": 0.024,
+   "cands": [
+    "학내망:25",
+    "학내망:18"
+   ],
+   "expected": "학내망:25"
+  },
+  "FAQ_CT_040": {
+   "decision": "accept",
+   "id": "학내망:26",
+   "best": 1.0,
+   "second": 0.005,
+   "cands": [
+    "학내망:26",
+    "무선망:41"
+   ],
+   "expected": "학내망:26"
+  },
+  "FAQ_CT_041": {
+   "decision": "accept",
+   "id": "학내망:27",
+   "best": 1.0,
+   "second": 0.938,
+   "cands": [
+    "학내망:27",
+    "무선망:33"
+   ],
+   "expected": "학내망:27"
+  },
+  "FAQ_CT_042": {
+   "decision": "reject_low_score",
+   "id": "학내망:29",
+   "best": 0.324,
+   "second": 0.176,
+   "cands": [
+    "학내망:29",
+    "학내망:30"
+   ],
+   "expected": "학내망:30"
+  },
+  "FAQ_CT_043": {
+   "decision": "accept",
+   "id": "학내망:33",
+   "best": 1.0,
+   "second": 0.229,
+   "cands": [
+    "학내망:33",
+    "학내망:50"
+   ],
+   "expected": "학내망:33"
+  },
+  "FAQ_CT_044": {
+   "decision": "accept",
+   "id": "학내망:34",
+   "best": 0.957,
+   "second": 0.015,
+   "cands": [
+    "학내망:34",
+    "스쿨넷:37"
+   ],
+   "expected": "학내망:34"
+  },
+  "FAQ_CT_045": {
+   "decision": "reject_low_score",
+   "id": "학내망:38",
+   "best": 0.649,
+   "second": 0.099,
+   "cands": [
+    "학내망:38",
+    "학내망:23"
+   ],
+   "expected": "학내망:38"
+  },
+  "FAQ_CT_046": {
+   "decision": "accept",
+   "id": "학내망:39",
+   "best": 1.0,
+   "second": 0.001,
+   "cands": [
+    "학내망:39",
+    "학내망:40"
+   ],
+   "expected": "학내망:39"
+  },
+  "FAQ_CT_047": {
+   "decision": "accept",
+   "id": "학내망:42",
+   "best": 0.996,
+   "second": 0.736,
+   "cands": [
+    "학내망:42",
+    "무선망:34"
+   ],
+   "expected": "학내망:42"
+  },
+  "FAQ_CT_048": {
+   "decision": "accept",
+   "id": "학내망:46",
+   "best": 0.977,
+   "second": 0.027,
+   "cands": [
+    "학내망:46",
+    "유무선통합관제:8"
+   ],
+   "expected": "학내망:46"
+  },
+  "FAQ_CT_049": {
+   "decision": "accept",
+   "id": "무선망:2",
+   "best": 0.999,
+   "second": 0.968,
+   "cands": [
+    "무선망:2",
+    "학내망:2"
+   ],
+   "expected": "무선망:2"
+  },
+  "FAQ_CT_050": {
+   "decision": "accept",
+   "id": "무선망:7",
+   "best": 1.0,
+   "second": 0.645,
+   "cands": [
+    "무선망:7",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:7"
+  },
+  "FAQ_CT_051": {
+   "decision": "accept",
+   "id": "무선망:8",
+   "best": 1.0,
+   "second": 0.496,
+   "cands": [
+    "무선망:8",
+    "무선망:6"
+   ],
+   "expected": "무선망:8"
+  },
+  "FAQ_CT_052": {
+   "decision": "accept",
+   "id": "무선망:9",
+   "best": 0.981,
+   "second": 0.051,
+   "cands": [
+    "무선망:9",
+    "무선망:11"
+   ],
+   "expected": "무선망:9"
+  },
+  "FAQ_CT_053": {
+   "decision": "reject_low_score",
+   "id": "무선망:11",
+   "best": 0.257,
+   "second": 0.021,
+   "cands": [
+    "무선망:11",
+    "무선망:9"
+   ],
+   "expected": "무선망:11"
+  },
+  "FAQ_CT_054": {
+   "decision": "accept",
+   "id": "무선망:12",
+   "best": 0.983,
+   "second": 0.125,
+   "cands": [
+    "무선망:12",
+    "무선망:42"
+   ],
+   "expected": "무선망:12"
+  },
+  "FAQ_CT_055": {
+   "decision": "accept",
+   "id": "무선망:14",
+   "best": 0.987,
+   "second": 0.041,
+   "cands": [
+    "무선망:14",
+    "학내망:2"
+   ],
+   "expected": "무선망:14"
+  },
+  "FAQ_CT_056": {
+   "decision": "reject_low_score",
+   "id": "무선망:15",
+   "best": 0.371,
+   "second": 0.053,
+   "cands": [
+    "무선망:15",
+    "무선망:48"
+   ],
+   "expected": "무선망:15"
+  },
+  "FAQ_CT_057": {
+   "decision": "accept",
+   "id": "무선망:18",
+   "best": 0.983,
+   "second": 0.032,
+   "cands": [
+    "무선망:18",
+    "학내망:12"
+   ],
+   "expected": "무선망:18"
+  },
+  "FAQ_CT_058": {
+   "decision": "accept",
+   "id": "무선망:20",
+   "best": 1.0,
+   "second": 0.127,
+   "cands": [
+    "무선망:20",
+    "무선망:45"
+   ],
+   "expected": "무선망:20"
+  },
+  "FAQ_CT_059": {
+   "decision": "accept",
+   "id": "무선망:21",
+   "best": 0.994,
+   "second": 0.001,
+   "cands": [
+    "무선망:21",
+    "스쿨넷:13"
+   ],
+   "expected": "무선망:21"
+  },
+  "FAQ_CT_060": {
+   "decision": "accept",
+   "id": "무선망:23",
+   "best": 1.0,
+   "second": 0.604,
+   "cands": [
+    "무선망:23",
+    "무선망:37"
+   ],
+   "expected": "무선망:23"
+  },
+  "FAQ_CT_061": {
+   "decision": "accept",
+   "id": "무선망:25",
+   "best": 1.0,
+   "second": 0.036,
+   "cands": [
+    "무선망:25",
+    "무선망:24"
+   ],
+   "expected": "무선망:25"
+  },
+  "FAQ_CT_062": {
+   "decision": "accept",
+   "id": "무선망:28",
+   "best": 0.998,
+   "second": 0.322,
+   "cands": [
+    "무선망:28",
+    "무선망:6"
+   ],
+   "expected": "무선망:28"
+  },
+  "FAQ_CT_063": {
+   "decision": "accept",
+   "id": "무선망:30",
+   "best": 1.0,
+   "second": 0.001,
+   "cands": [
+    "무선망:30",
+    "무선망:17"
+   ],
+   "expected": "무선망:30"
+  },
+  "FAQ_CT_064": {
+   "decision": "accept",
+   "id": "무선망:31",
+   "best": 0.867,
+   "second": 0.001,
+   "cands": [
+    "무선망:31",
+    "스쿨넷:32"
+   ],
+   "expected": "무선망:31"
+  },
+  "FAQ_CT_065": {
+   "decision": "accept",
+   "id": "무선망:32",
+   "best": 1.0,
+   "second": 0.273,
+   "cands": [
+    "무선망:32",
+    "학내망:35"
+   ],
+   "expected": "무선망:32"
+  },
+  "FAQ_CT_066": {
+   "decision": "accept",
+   "id": "무선망:34",
+   "best": 0.991,
+   "second": 0.596,
+   "cands": [
+    "무선망:34",
+    "무선망:11"
+   ],
+   "expected": "무선망:34"
+  },
+  "FAQ_CT_067": {
+   "decision": "accept",
+   "id": "무선망:35",
+   "best": 0.975,
+   "second": 0.022,
+   "cands": [
+    "무선망:35",
+    "학내망:16"
+   ],
+   "expected": "무선망:35"
+  },
+  "FAQ_CT_068": {
+   "decision": "reject_ambiguous",
+   "id": "무선망:36",
+   "best": 0.978,
+   "second": 0.924,
+   "cands": [
+    "무선망:36",
+    "무선망:2"
+   ],
+   "expected": "무선망:36"
+  },
+  "FAQ_CT_069": {
+   "decision": "reject_ambiguous",
+   "id": "학내망:10",
+   "best": 0.856,
+   "second": 0.811,
+   "cands": [
+    "학내망:10",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:42"
+  },
+  "FAQ_CT_070": {
+   "decision": "reject_low_score",
+   "id": "무선망:43",
+   "best": 0.755,
+   "second": 0.44,
+   "cands": [
+    "무선망:43",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:43"
+  },
+  "FAQ_CT_071": {
+   "decision": "accept",
+   "id": "무선망:44",
+   "best": 0.998,
+   "second": 0.003,
+   "cands": [
+    "무선망:44",
+    "스쿨넷:34"
+   ],
+   "expected": "무선망:44"
+  },
+  "FAQ_CT_072": {
+   "decision": "accept",
+   "id": "무선망:47",
+   "best": 0.992,
+   "second": 0.011,
+   "cands": [
+    "무선망:47",
+    "유무선통합관제:26"
+   ],
+   "expected": "무선망:47"
+  },
+  "FAQ_CT_073": {
+   "decision": "accept",
+   "id": "무선망:51",
+   "best": 0.998,
+   "second": 0.009,
+   "cands": [
+    "무선망:51",
+    "무선망:3"
+   ],
+   "expected": "무선망:51"
+  },
+  "FAQ_CT_074": {
+   "decision": "accept",
+   "id": "무선망:55",
+   "best": 0.988,
+   "second": 0.004,
+   "cands": [
+    "무선망:55",
+    "무선망:52"
+   ],
+   "expected": "무선망:55"
+  },
+  "FAQ_CT_075": {
+   "decision": "reject_low_score",
+   "id": "무선망:69",
+   "best": 0.464,
+   "second": 0.283,
+   "cands": [
+    "무선망:69",
+    "유무선통합관제:14"
+   ],
+   "expected": "무선망:69"
+  },
+  "FAQ_CT_076": {
+   "decision": "accept",
+   "id": "무선망:78",
+   "best": 0.989,
+   "second": 0.007,
+   "cands": [
+    "무선망:78",
+    "학내망:11"
+   ],
+   "expected": "무선망:78"
+  },
+  "FAQ_CT_077": {
+   "decision": "accept",
+   "id": "유무선통합관제:2",
+   "best": 1.0,
+   "second": 0.604,
+   "cands": [
+    "유무선통합관제:2",
+    "유무선통합관제:52"
+   ],
+   "expected": "유무선통합관제:2"
+  },
+  "FAQ_CT_078": {
+   "decision": "accept",
+   "id": "유무선통합관제:9",
+   "best": 0.878,
+   "second": 0.004,
+   "cands": [
+    "유무선통합관제:9",
+    "무선망:80"
+   ],
+   "expected": "유무선통합관제:9"
+  },
+  "FAQ_CT_079": {
+   "decision": "accept",
+   "id": "유무선통합관제:10",
+   "best": 1.0,
+   "second": 0.92,
+   "cands": [
+    "유무선통합관제:10",
+    "유무선통합관제:20"
+   ],
+   "expected": "유무선통합관제:10"
+  },
+  "FAQ_CT_080": {
+   "decision": "accept",
+   "id": "유무선통합관제:13",
+   "best": 0.998,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:13",
+    "유무선통합관제:50"
+   ],
+   "expected": "유무선통합관제:13"
+  },
+  "FAQ_CT_081": {
+   "decision": "accept",
+   "id": "유무선통합관제:14",
+   "best": 1.0,
+   "second": 0.121,
+   "cands": [
+    "유무선통합관제:14",
+    "학내망:10"
+   ],
+   "expected": "유무선통합관제:14"
+  },
+  "FAQ_CT_082": {
+   "decision": "accept",
+   "id": "유무선통합관제:15",
+   "best": 0.85,
+   "second": 0.031,
+   "cands": [
+    "유무선통합관제:15",
+    "유무선통합관제:33"
+   ],
+   "expected": "유무선통합관제:15"
+  },
+  "FAQ_CT_083": {
+   "decision": "accept",
+   "id": "유무선통합관제:18",
+   "best": 1.0,
+   "second": 0.013,
+   "cands": [
+    "유무선통합관제:18",
+    "유무선통합관제:29"
+   ],
+   "expected": "유무선통합관제:18"
+  },
+  "FAQ_CT_084": {
+   "decision": "accept",
+   "id": "유무선통합관제:19",
+   "best": 1.0,
+   "second": 0.056,
+   "cands": [
+    "유무선통합관제:19",
+    "유무선통합관제:18"
+   ],
+   "expected": "유무선통합관제:19"
+  },
+  "FAQ_CT_085": {
+   "decision": "accept",
+   "id": "유무선통합관제:20",
+   "best": 0.998,
+   "second": 0.437,
+   "cands": [
+    "유무선통합관제:20",
+    "유무선통합관제:10"
+   ],
+   "expected": "유무선통합관제:20"
+  },
+  "FAQ_CT_086": {
+   "decision": "accept",
+   "id": "유무선통합관제:23",
+   "best": 1.0,
+   "second": 0.886,
+   "cands": [
+    "유무선통합관제:23",
+    "유무선통합관제:37"
+   ],
+   "expected": "유무선통합관제:23"
+  },
+  "FAQ_CT_087": {
+   "decision": "accept",
+   "id": "유무선통합관제:24",
+   "best": 1.0,
+   "second": 0.035,
+   "cands": [
+    "유무선통합관제:24",
+    "유무선통합관제:26"
+   ],
+   "expected": "유무선통합관제:24"
+  },
+  "FAQ_CT_088": {
+   "decision": "accept",
+   "id": "유무선통합관제:26",
+   "best": 1.0,
+   "second": 0.118,
+   "cands": [
+    "유무선통합관제:26",
+    "유무선통합관제:24"
+   ],
+   "expected": "유무선통합관제:26"
+  },
+  "FAQ_CT_089": {
+   "decision": "accept",
+   "id": "유무선통합관제:27",
+   "best": 0.997,
+   "second": 0.0,
+   "cands": [
+    "유무선통합관제:27",
+    "무선망:18"
+   ],
+   "expected": "유무선통합관제:27"
+  },
+  "FAQ_CT_090": {
+   "decision": "accept",
+   "id": "유무선통합관제:28",
+   "best": 1.0,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:28",
+    "스쿨넷:13"
+   ],
+   "expected": "유무선통합관제:28"
+  },
+  "FAQ_CT_091": {
+   "decision": "accept",
+   "id": "유무선통합관제:30",
+   "best": 1.0,
+   "second": 0.0,
+   "cands": [
+    "유무선통합관제:30",
+    "스쿨넷:24"
+   ],
+   "expected": "유무선통합관제:30"
+  },
+  "FAQ_CT_092": {
+   "decision": "reject_low_score",
+   "id": "유무선통합관제:32",
+   "best": 0.151,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:32",
+    "유무선통합관제:48"
+   ],
+   "expected": "유무선통합관제:32"
+  },
+  "FAQ_CT_093": {
+   "decision": "accept",
+   "id": "유무선통합관제:33",
+   "best": 0.989,
+   "second": 0.269,
+   "cands": [
+    "유무선통합관제:33",
+    "유무선통합관제:15"
+   ],
+   "expected": "유무선통합관제:33"
+  },
+  "FAQ_CT_094": {
+   "decision": "accept",
+   "id": "유무선통합관제:34",
+   "best": 0.992,
+   "second": 0.001,
+   "cands": [
+    "유무선통합관제:34",
+    "유무선통합관제:48"
+   ],
+   "expected": "유무선통합관제:34"
+  },
+  "FAQ_CT_095": {
+   "decision": "accept",
+   "id": "유무선통합관제:37",
+   "best": 1.0,
+   "second": 0.448,
+   "cands": [
+    "유무선통합관제:37",
+    "스쿨넷:11"
+   ],
+   "expected": "유무선통합관제:37"
+  },
+  "FAQ_CT_096": {
+   "decision": "accept",
+   "id": "유무선통합관제:39",
+   "best": 1.0,
+   "second": 0.906,
+   "cands": [
+    "유무선통합관제:39",
+    "유무선통합관제:37"
+   ],
+   "expected": "유무선통합관제:39"
+  },
+  "FAQ_CT_097": {
+   "decision": "reject_ambiguous",
+   "id": "유무선통합관제:42",
+   "best": 0.964,
+   "second": 0.862,
+   "cands": [
+    "유무선통합관제:42",
+    "스쿨넷:42"
+   ],
+   "expected": "유무선통합관제:42"
+  },
+  "FAQ_CT_098": {
+   "decision": "accept",
+   "id": "유무선통합관제:44",
+   "best": 0.998,
+   "second": 0.001,
+   "cands": [
+    "유무선통합관제:44",
+    "스쿨넷:48"
+   ],
+   "expected": "유무선통합관제:44"
+  },
+  "FAQ_CT_099": {
+   "decision": "accept",
+   "id": "유무선통합관제:45",
+   "best": 1.0,
+   "second": 0.003,
+   "cands": [
+    "유무선통합관제:45",
+    "유무선통합관제:46"
+   ],
+   "expected": "유무선통합관제:45"
+  },
+  "FAQ_CT_100": {
+   "decision": "accept",
+   "id": "유무선통합관제:46",
+   "best": 0.985,
+   "second": 0.002,
+   "cands": [
+    "유무선통합관제:46",
+    "유무선통합관제:47"
+   ],
+   "expected": "유무선통합관제:46"
+  },
+  "PROBE_wifi_settings": {
+   "decision": "accept",
+   "id": "유무선통합관제:11",
+   "best": 0.992,
+   "second": 0.934,
+   "cands": [
+    "유무선통합관제:11",
+    "스쿨넷:41"
+   ],
+   "expected": null
+  },
+  "PROBE_new_ap": {
+   "decision": "accept",
+   "id": "무선망:86",
+   "best": 0.987,
+   "second": 0.245,
+   "cands": [
+    "무선망:86",
+    "유무선통합관제:11"
+   ],
+   "expected": null
+  },
+  "PROBE_speed_measure": {
+   "decision": "accept",
+   "id": "학내망:12",
+   "best": 0.984,
+   "second": 0.552,
+   "cands": [
+    "학내망:12",
+    "유무선통합관제:33"
+   ],
+   "expected": null
+  },
+  "PROBE_old_ip": {
+   "decision": "accept",
+   "id": "학내망:29",
+   "best": 1.0,
+   "second": 0.923,
+   "cands": [
+    "학내망:29",
+    "스쿨넷:29"
+   ],
+   "expected": null
+  },
+  "PROBE_old_speed": {
+   "decision": "accept",
+   "id": "유무선통합관제:23",
+   "best": 0.999,
+   "second": 0.699,
+   "cands": [
+    "유무선통합관제:23",
+    "유무선통합관제:37"
+   ],
+   "expected": null
+  },
+  "PROBE_more_ap": {
+   "decision": "reject_low_score",
+   "id": "무선망:86",
+   "best": 0.222,
+   "second": 0.079,
+   "cands": [
+    "무선망:86",
+    "유무선통합관제:10"
+   ],
+   "expected": null
+  },
+  "PROBE_ip_self": {
+   "decision": "accept",
+   "id": "학내망:29",
+   "best": 0.998,
+   "second": 0.23,
+   "cands": [
+    "학내망:29",
+    "무선망:74"
+   ],
+   "expected": null
+  },
+  "PROBE_ap_expand": {
+   "decision": "accept",
+   "id": "무선망:86",
+   "best": 0.886,
+   "second": 0.003,
+   "cands": [
+    "무선망:86",
+    "유무선통합관제:40"
+   ],
+   "expected": null
+  },
+  "PROBE_wifi_pw": {
+   "decision": "accept",
+   "id": "유무선통합관제:12",
+   "best": 0.992,
+   "second": 0.95,
+   "cands": [
+    "유무선통합관제:12",
+    "유무선통합관제:7"
+   ],
+   "expected": null
+  }
+ }
+}

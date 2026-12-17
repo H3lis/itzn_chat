@@ -1,0 +1,350 @@
+{
+  "scores": [
+    {
+      "dataset": "Claude",
+      "session_id": "CL_DS3A_001",
+      "group": "DS-3A",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "유무선통합관제:11",
+            "학내망:29"
+          ],
+          "clarify_required_ok": true,
+          "clarify_missing": [],
+          "clarify_unrelated": [
+            "학내망:29"
+          ],
+          "clarify_pool_ok": false,
+          "latency_s": 81.731
+        },
+        {
+          "turn_index": 2,
+          "kind": "clarify_choice",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 109.55
+        }
+      ]
+    },
+    {
+      "dataset": "Claude",
+      "session_id": "CL_DS3B_001",
+      "group": "DS-3B",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "clarify_candidates": [
+            "유무선통합관제:2",
+            "유무선통합관제:7"
+          ],
+          "clarify_required_ok": true,
+          "clarify_missing": [],
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 14.592
+        },
+        {
+          "turn_index": 2,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 34.051,
+          "position_target": "유무선통합관제:7",
+          "position_ok": false
+        }
+      ]
+    },
+    {
+      "dataset": "Claude",
+      "session_id": "CL_DS3C_001",
+      "group": "DS-3C",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "무선망:19",
+            "학내망:10"
+          ],
+          "clarify_required_ok": true,
+          "clarify_missing": [],
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 3.806
+        },
+        {
+          "turn_index": 2,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 23.052
+        }
+      ]
+    },
+    {
+      "dataset": "Claude",
+      "session_id": "CL_DS5A_001",
+      "group": "DS-5A",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "latency_s": 331.864
+        }
+      ]
+    },
+    {
+      "dataset": "Codex",
+      "session_id": "P_DS3A_001",
+      "group": "DS-3A",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "유무선통합관제:4",
+            "유무선통합관제:12"
+          ],
+          "clarify_required_ok": true,
+          "clarify_missing": [],
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 2.61
+        },
+        {
+          "turn_index": 2,
+          "kind": "clarify_choice",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 13.092
+        }
+      ]
+    },
+    {
+      "dataset": "Codex",
+      "session_id": "P_DS3B_001",
+      "group": "DS-3B",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "유무선통합관제:4",
+            "유무선통합관제:12"
+          ],
+          "clarify_required_ok": true,
+          "clarify_missing": [],
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 0.5
+        },
+        {
+          "turn_index": 2,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 7.363,
+          "position_target": "유무선통합관제:4",
+          "position_ok": true
+        }
+      ]
+    },
+    {
+      "dataset": "Codex",
+      "session_id": "P_DS3C_001",
+      "group": "DS-3C",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "스쿨넷:17",
+            "학내망:7"
+          ],
+          "clarify_required_ok": true,
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 3.749
+        },
+        {
+          "turn_index": 2,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 17.325
+        }
+      ]
+    },
+    {
+      "dataset": "Codex",
+      "session_id": "P_DS5A_001",
+      "group": "DS-5A",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "latency_s": 312.85
+        }
+      ]
+    },
+    {
+      "dataset": "Gemini",
+      "session_id": "PILOT_DS3A_001",
+      "group": "DS-3A",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "유무선통합관제:4",
+            "유무선통합관제:12"
+          ],
+          "clarify_required_ok": true,
+          "clarify_missing": [],
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 1.232
+        },
+        {
+          "turn_index": 2,
+          "kind": "clarify_choice",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 8.151
+        }
+      ]
+    },
+    {
+      "dataset": "Gemini",
+      "session_id": "PILOT_DS3B_001",
+      "group": "DS-3B",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "학내망:29"
+          ],
+          "clarify_required_ok": false,
+          "clarify_missing": [
+            [
+              "무선망:29"
+            ]
+          ],
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 2.508
+        },
+        {
+          "turn_index": 2,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "latency_s": 14.307,
+          "position_target": "학내망:29",
+          "position_ok": true
+        }
+      ]
+    },
+    {
+      "dataset": "Gemini",
+      "session_id": "PILOT_DS3C_001",
+      "group": "DS-3C",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "clarify_candidates": [
+            "학내망:8",
+            "학내망:11"
+          ],
+          "clarify_required_ok": true,
+          "clarify_missing": [],
+          "clarify_unrelated": [],
+          "clarify_pool_ok": true,
+          "latency_s": 6.147
+        },
+        {
+          "turn_index": 2,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "faq_ok": true,
+          "latency_s": 32.19
+        }
+      ]
+    },
+    {
+      "dataset": "Gemini",
+      "session_id": "PILOT_DS5A_001",
+      "group": "DS-5A",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "followup_ok": true,
+          "buttons": [],
+          "button_source": null,
+          "areas_ok": true,
+          "latency_s": 197.152
+        }
+      ]
+    },
+    {
+      "dataset": "Gemini",
+      "session_id": "PILOT_DS5A_002",
+      "group": "DS-5A",
+      "turns": [
+        {
+          "turn_index": 1,
+          "kind": "message",
+          "route_ok": true,
+          "type_ok": true,
+          "followup_ok": true,
+          "buttons": [],
+          "button_source": null,
+          "areas_ok": true,
+          "latency_s": 263.311
+        }
+      ]
+    }
+  ],
+  "db_checks": {},
+  "audit_rows": []
+}

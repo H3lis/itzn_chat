@@ -194,6 +194,19 @@ def fix_gemini(rows: list[dict]) -> None:
     e["answer_facts"] = ["매우양호 판정 기준: -72dBm 초과", "불량 판정 기준: -90dBm 이하"]
     for sv in e["evidence_any"][0]["structured_values"]:
         sv["comparator"] = {"매우양호": "초과", "불량": "이하"}[sv["condition"]]
+    # FAQ 후보 정리(2026-12-17, apply_faq_cleanup_20261217.py) 뒤: 새 AP 설치 FAQ 무선망:86 이 생겨
+    # 이 질문에 바로 답하는 것이 정답이 됐다(CL_DS3B 와 통합관제:52 의 관계와 같다).
+    e = turn(by["PILOT_DS3B_001"], 1)["expected"]
+    set_clarify(e, [["무선망:86", "무선망:29"]], ["유무선통합관제:8"],
+                "무선망:86(새 AP 설치·증설, 2026-12-17 추가)이 직접 대응한다. 되묻는다면 설치 FAQ 또는 설치 주체(무선망:29)가 있어야 한다. "
+                "학내망:29는 질문을 'PC·기기 IP'로 좁혀 허용 후보에서 뺐다.")
+    e["route_in"] = ["clarify", "faq"]
+    e["response_type"] = "answer_or_clarify"
+    e["target_faq_ids"] = ["무선망:86"]
+    e["when_clarify_off"] = {"route_in": ["faq", "rag3x"], "response_type": "answer"}
+    e2 = turn(by["PILOT_DS3B_001"], 2)["expected"]
+    e2["route_in"] = ["faq", "rag3x"]
+    e2["scoring"] = "select_by_position: 직전 턴에 실제로 보인 1번째 후보와 답변 FAQ가 같아야 한다. 직전 턴에 후보가 없으면 판정하지 않는다."
     # 8. 세트 간 그룹 비교용: 다른 세트에 없는 추가 세션 표시
     for sid in ("PILOT_DS5A_002", "PILOT_DS5C_002"):
         by[sid]["comparison_core"] = False

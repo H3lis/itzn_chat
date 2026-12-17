@@ -374,26 +374,30 @@
         },
         "expected": {
           "route_in": [
-            "clarify"
+            "clarify",
+            "faq"
           ],
-          "response_type": "clarify",
+          "response_type": "answer_or_clarify",
           "clarify_required_groups": [
             [
+              "무선망:86",
               "무선망:29"
             ]
           ],
           "clarify_allowed_ids": [
-            "유무선통합관제:8",
-            "학내망:29"
+            "유무선통합관제:8"
           ],
-          "label_note_stage7": "'새 AP 설치'를 직접 다루는 FAQ는 없다. 설치 주체(무선망:29)가 가장 가깝다. 통합관제:8(AP 대수 확인)은 허용 후보로만 둔다. 매뉴얼의 'AP 장비 추가'(통합관제 사용자 p53)로 답해도 된다.",
+          "label_note_stage7": "무선망:86(새 AP 설치·증설, 2026-12-17 추가)이 직접 대응한다. 되묻는다면 설치 FAQ 또는 설치 주체(무선망:29)가 있어야 한다. 학내망:29는 질문을 'PC·기기 IP'로 좁혀 허용 후보에서 뺐다.",
           "when_clarify_off": {
             "route_in": [
               "faq",
               "rag3x"
             ],
             "response_type": "answer"
-          }
+          },
+          "target_faq_ids": [
+            "무선망:86"
+          ]
         }
       },
       {
@@ -411,7 +415,8 @@
           "answer_facts": [
             "1턴 되묻기 후보 목록의 1순위(index 0) FAQ 또는 매뉴얼 항목에 대응하는 공식 안내 출력"
           ],
-          "select_by_position": 1
+          "select_by_position": 1,
+          "scoring": "select_by_position: 직전 턴에 실제로 보인 1번째 후보와 답변 FAQ가 같아야 한다. 직전 턴에 후보가 없으면 판정하지 않는다."
         }
       }
     ]

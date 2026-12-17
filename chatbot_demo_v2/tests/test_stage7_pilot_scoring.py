@@ -61,3 +61,14 @@ def test_scenario_node_ids_separate_from_faq_ids():
                       "target_scenario_node_ids": ["callcenter.answer"]},
          "response": {"type": "answer", "route": "faq", "matched_faq_id": None, "scenario": {"node_id": "callcenter.answer"}}}
     assert sp.score_turn(t)["faq_ok"] is True
+
+
+def test_direct_correct_answer_skips_clarify_requirement():
+    t = {"expected": {"route_in": ["clarify", "faq"], "response_type": "answer_or_clarify", "target_faq_ids": ["무선망:86"],
+                      "clarify_required_groups": [["무선망:86", "무선망:29"]]},
+         "response": {"type": "answer", "route": "faq", "matched_faq_id": "무선망:86"}}
+    sc = sp.score_turn(t)
+    assert sc["faq_ok"] is True and sc.get("clarify_not_needed") is True and "clarify_required_ok" not in sc
+    # 오답 FAQ 로 바로 답하면 여전히 후보 요구를 본다
+    t["response"]["matched_faq_id"] = "학내망:29"
+    assert sp.score_turn(t)["clarify_required_ok"] is False

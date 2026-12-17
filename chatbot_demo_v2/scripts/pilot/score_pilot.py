@@ -149,7 +149,10 @@ def score_turn(t: dict, clarify_off: bool = False) -> dict:
     if not groups and exp.get("clarify_candidate_ids"):  # 7단계 이전 스키마: 나열한 후보 전부 필수
         groups = [[c] for c in _m(exp["clarify_candidate_ids"])]
     has_clarify_label = bool(groups) or "clarify_candidate_ids" in exp or exp.get("clarify_candidates_min")
-    if rtype == "clarify" or has_clarify_label:
+    if has_clarify_label and rtype != "clarify" and not cands and sc.get("faq_ok") is True:
+        # 애매한 질문을 되묻지 않고 정답 FAQ 로 바로 답했다. 후보 품질은 볼 것이 없다.
+        sc["clarify_not_needed"] = True
+    elif rtype == "clarify" or has_clarify_label:
         sc["clarify_candidates"] = cands
         if groups:
             sc["clarify_required_ok"] = all(any(c in cands for c in g) for g in groups)
@@ -266,6 +269,11 @@ def main() -> int:
             if not pos or i == 0 or t.get("skipped"):
                 continue
             shown = shown_candidates(s["turns"][i - 1].get("response") or {})
+            if not shown:
+                # 번호로 고를 목록이 없었다(직전 턴이 바로 답함). 이 턴은 채점하지 않는다.
+                entry["turns"][i] = {"turn_index": t["turn_index"], "kind": t["kind"], "not_scored": "직전 턴에 보인 후보 없음",
+                                     "latency_s": (t.get("response") or {}).get("elapsed_seconds")}
+                continue
             r = t.get("response") or {}
             want = _m(shown[pos - 1:pos])
             entry["turns"][i]["position_target"] = want[0] if want else None
