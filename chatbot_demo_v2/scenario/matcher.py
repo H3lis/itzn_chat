@@ -86,6 +86,10 @@ class ScenarioMatcher:
             })
         return out
 
+    def related_faqs(self, faq_id: str, k: int = 2, exclude=()) -> list[dict]:
+        """답한 FAQ 다음에 볼 만한 다른 FAQ. 문자 유사도 매처는 근거가 없어 빈 목록이다."""
+        return []
+
     def _ranked_entries(self, q: str, k: int) -> list[tuple]:
         """[(entry, fuzz 점수 0~100)] 상위 k개. 유사 질문 때문에 같은 FAQ 가 여러 번 나오면 최고 점수 하나만 남긴다."""
         results = process.extract(q, self._keys, scorer=fuzz.ratio, limit=max(k * 4, 8))
@@ -311,6 +315,45 @@ class SemanticScenarioMatcher(ScenarioMatcher):
         except Exception as exc:  # noqa: BLE001
             logger.warning("의미 매칭 후보 조회 실패(%s) — 문자 유사도로 폴백", type(exc).__name__)
             return super().top_candidates(normalized_question, k)
+
+    def related_faqs(self, faq_id: str, k: int = 2, exclude=()) -> list[dict]:
+        """답한 FAQ 와 질문 임베딩이 가까운 다른 FAQ(최대 k개) — FAQ 답변 뒤 후속 버튼용(2026-12-17).
+
+        사용자 질문 기준 리랭커 점수는 정답 FAQ 만 1에 가깝고 다음 주제는 0.001 안팎이라 연관 주제를
+        고를 수 없었다(본시험 DS-4 시드 20개 중 17개가 버튼 없음). 그래서 FAQ 끼리의 질문 임베딩 코사인을
+        쓴다. 코사인이 ``related_faq_min_cos`` 이상인 이웃 가운데, 리랭커가 답한 FAQ 와 '같은 질문'으로
+        보는 것(``similar_faq_min_score`` 이상, 예: 'PoE가 뭐고 어디서 확인하나요?'↔'PoE란 무엇인가요?'
+        0.867)은 같은 내용을 되풀이하므로 뺀다.
+        """
+        s = self._settings
+        floor = float(getattr(s, "related_faq_min_cos", 0.58) or 0.0)
+        entry = self._faq.get(faq_id)
+        if floor <= 0 or entry is None or k <= 0 or not self._ensure():
+            return []
+        try:
+            import numpy as np
+
+            rows = {}
+            for i, fid in enumerate(self._ids):
+                rows.setdefault(fid, i)       # 대표 질문 행이 항상 먼저 나온다(build_faq_embeddings)
+            if faq_id not in rows:
+                return []
+            skip = set(exclude or ()) | {faq_id}
+            cos = self._mat @ self._mat[rows[faq_id]]
+            pool = [(fid, float(cos[i])) for fid, i in rows.items()
+                    if fid not in skip and float(cos[i]) >= floor and self._faq.get(fid) is not None]
+            pool.sort(key=lambda t: -t[1])
+            pool = pool[: max(k * 3, 6)]
+            if not pool:
+                return []
+            same_q = float(getattr(s, "similar_faq_min_score", 0.5) or 0.5)
+            hits = self._reranker.rank(entry.question, [self._faq.get(fid).question for fid, _ in pool])
+            dup = {pool[h.index][0] for h in hits if float(h.score) >= same_q}
+            return [{"faq_id": fid, "question": self._faq.get(fid).question, "score": round(c, 4)}
+                    for fid, c in pool if fid not in dup][:k]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("연관 FAQ 조회 실패(%s)", type(exc).__name__)
+            return []
 
     def match(self, normalized_question: str) -> MatchResult:
         q = (normalized_question or "").strip()

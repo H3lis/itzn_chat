@@ -151,8 +151,9 @@ def score_turn(t: dict, clarify_off: bool = False) -> dict:
     if not groups and exp.get("clarify_candidate_ids"):  # 7단계 이전 스키마: 나열한 후보 전부 필수
         groups = [[c] for c in _m(exp["clarify_candidate_ids"])]
     has_clarify_label = bool(groups) or "clarify_candidate_ids" in exp or exp.get("clarify_candidates_min")
-    if has_clarify_label and rtype != "clarify" and not cands and sc.get("faq_ok") is True:
+    if has_clarify_label and rtype != "clarify" and sc.get("faq_ok") is True:
         # 애매한 질문을 되묻지 않고 정답 FAQ 로 바로 답했다. 후보 품질은 볼 것이 없다.
+        # 이때 붙은 버튼은 되묻기 후보가 아니라 후속 추천이다(2026-12-17, FAQ 이웃 버튼 도입).
         sc["clarify_not_needed"] = True
     elif rtype == "clarify" or has_clarify_label:
         sc["clarify_candidates"] = cands

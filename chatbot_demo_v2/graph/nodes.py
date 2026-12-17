@@ -218,7 +218,9 @@ _VAGUE_FOLLOWUP_WORDS = ("방금", "관련 내용", "그것", "그거", "이 부
 
 _SIMPLE_FACT_Q_RE = re.compile(
     r"(전화번호|연락처|콜센터|고객센터|헬프데스크|몇\s*번으로|어디로\s*전화|"
-    r"무슨\s*약자|약자가\s*뭐|무슨\s*뜻|뜻이\s*뭐|내구연한이?\s*몇\s*년|보존\s*기간)"
+    r"무슨\s*약자|약자가\s*뭐|무슨\s*뜻|뜻이\s*뭐|내구연한이?\s*몇\s*년|보존\s*기간|"
+    # 수량 한도(2026-12-17): "최대 몇 m까지", "몇 개까지, 몇 MB까지" — 값 하나로 끝나는 질문
+    r"(?:최대|최소)\s*몇|몇\s*(?:개|m|미터|MB|GB|기가|일|년|개월|시간|분|대|명|회)?\s*(?:까지|이내|이상|이하))"
 )
 _MULTI_STEP_ANS_RE = re.compile(r"(?:^|\n)\s*(?:1\.|①|첫째|1단계|-\s+.*?\n\s*-\s+)", re.DOTALL)
 
@@ -2050,6 +2052,15 @@ def make_nodes(ctx: Any) -> dict[str, Callable[[ChatState], dict]]:
                     buttons.append({"faq_id": fid, "question": nxt.question, "score": None})
             if not buttons and not is_simple_fact:
                 buttons = _related_faq_buttons(state, seen_fids, seen_qs)
+                # 질문 기준 연관 FAQ 는 리랭커 점수라 대개 비어 있다 → 답한 FAQ 와 가까운 FAQ 로 채운다(2026-12-17).
+                if len(buttons) < 2 and mid and hasattr(_get_matcher(), "related_faqs"):
+                    taken = set(seen_fids) | {b["faq_id"] for b in buttons} | {mid}
+                    for c in _get_matcher().related_faqs(mid, k=4, exclude=taken):
+                        if len(buttons) >= 2:
+                            break
+                        if _is_duplicate_topic(c["question"], seen_qs + [b["question"] for b in buttons]):
+                            continue
+                        buttons.append({"faq_id": c["faq_id"], "question": c["question"], "score": None})
         elif route in ("rag3x", "web_search") and not is_simple_fact:
             if route == "rag3x" and not settings.clarify_enabled:
                 buttons = _similar_faq_buttons(_get_matcher(), norm_q, match, settings, seen_fids)

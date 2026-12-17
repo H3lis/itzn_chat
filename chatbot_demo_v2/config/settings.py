@@ -163,6 +163,10 @@ class Settings:
     # 비슷한 FAQ 버튼(RAG 답변 뒤·보류 안내)의 하한(2026-12-10). 되묻기 하한(0.35)보다 높게 둔다 —
     # "새로운 AP를 설치하고 싶어"에 무관한 'IP 새로 받기'(0.436)가 나왔다. 범위 밖 질문은 0.000.
     similar_faq_min_score: float = field(default=0.5)
+    # FAQ 답변 뒤 '이어서 볼 FAQ' 버튼(2026-12-17): 답한 FAQ 와 질문 임베딩 코사인이 이 값 이상인 FAQ.
+    # FAQ 224개 질문 쌍 코사인은 중앙값 0.49, 90백분위 0.61이다. 리랭커는 '같은 질문'만 높게 줘서
+    # (다음 주제 0.001 안팎) 연관 주제를 고르는 데 쓸 수 없다. 0 이면 끈다.
+    related_faq_min_cos: float = field(default=0.58)
     # 범위 밖 거절 문구(2026-12-14, 6단계): 보류 질문 중 FAQ 1위 점수가 이 값 미만일 때만 도메인 판정(LLM 1회)을
     # 돌려 범위 밖이면 '담당 부서 문의' 안내를 한다. 0 이면 끈다. 범위 밖 0.000~0.003, 범위 안 최저 0.025 실측.
     out_of_scope_max_faq_score: float = field(default=0.05)
@@ -298,5 +302,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         scenario_high_conf_margin=_get_float(env, "SCENARIO_HIGH_CONF_MARGIN", 0.01),
         clarify_max_candidates=_get_int(env, "CLARIFY_MAX_CANDIDATES", 2),
         similar_faq_min_score=_get_float(env, "SIMILAR_FAQ_MIN_SCORE", 0.5),
+        related_faq_min_cos=_get_float(env, "RELATED_FAQ_MIN_COS", 0.58),
         out_of_scope_max_faq_score=_get_float(env, "OUT_OF_SCOPE_MAX_FAQ_SCORE", 0.05),
     )

@@ -72,3 +72,13 @@ def test_direct_correct_answer_skips_clarify_requirement():
     # 오답 FAQ 로 바로 답하면 여전히 후보 요구를 본다
     t["response"]["matched_faq_id"] = "학내망:29"
     assert sp.score_turn(t)["clarify_required_ok"] is False
+
+
+def test_direct_correct_answer_with_followup_buttons_skips_clarify_requirement():
+    """정답 FAQ 로 바로 답하고 후속 버튼(clarify.candidates)이 붙어도 되묻기 후보로 채점하지 않는다."""
+    t = {"expected": {"route_in": ["clarify", "faq"], "response_type": "answer_or_clarify", "target_faq_ids": ["무선망:86"],
+                      "clarify_required_groups": [["무선망:86", "무선망:29"]]},
+         "response": {"type": "answer", "route": "faq", "matched_faq_id": "무선망:86",
+                      "clarify": {"candidates": [{"faq_id": "무선망:4", "question": "AP 전원"}]}}}
+    sc = sp.score_turn(t)
+    assert sc.get("clarify_not_needed") is True and "clarify_required_ok" not in sc
