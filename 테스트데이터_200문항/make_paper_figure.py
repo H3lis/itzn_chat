@@ -51,7 +51,7 @@ def pair(ax, xs, ctrl, prop, fmt):
 
 
 def main(out):
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.45), gridspec_kw={"width_ratios": [1, 1, 1]})
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 3.2), gridspec_kw={"width_ratios": [1, 1, 1]})
     xs = [0, 1]
 
     ax = axes[0]
@@ -78,7 +78,7 @@ def main(out):
     fig.legend(handles=[Patch(**CTRL, label="대조군"), Patch(**PROP, label="제안 시스템")],
                loc="upper center", ncol=2, frameon=False, fontsize=8,
                bbox_to_anchor=(0.5, 1.0), handlelength=1.6)
-    fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=1.6)
+    fig.tight_layout(rect=(0, 0, 1, 0.92), w_pad=1.6)
     fig.savefig(out, dpi=300, facecolor="white")
 
 
