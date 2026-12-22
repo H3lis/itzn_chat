@@ -82,5 +82,58 @@ def main(out):
     fig.savefig(out, dpi=300, facecolor="white")
 
 
+def main_column(out):
+    """2단 논문의 한 단 폭(약 8.5cm)용. 대조군 설명은 캡션으로 옮기고 글자를 6pt 이상으로 둔다."""
+    global W, GAP
+    W, GAP = 0.42, 0.03
+    fs_tick, fs_val, fs_title = 6.5, 5.8, 7
+    fig, axes = plt.subplots(1, 3, figsize=(3.35, 2.0), gridspec_kw={"width_ratios": [1.2, 0.85, 1.2]})
+    xs = [0, 1]
+
+    def label(ax, x, v, s):
+        ax.text(x, v, s, ha="center", va="bottom", fontsize=fs_val, color=INK)
+
+    def bars(ax, ctrl, prop, fmt):
+        for x, c, p in zip(xs, ctrl, prop):
+            if c is None:
+                ax.bar(x, p, W, **PROP)
+                label(ax, x, p, fmt(p))
+                continue
+            xc, xp = x - W / 2 - GAP / 2, x + W / 2 + GAP / 2
+            ax.bar(xc, c, W, **CTRL)
+            ax.bar(xp, p, W, **PROP)
+            label(ax, xc, c, fmt(c))
+            label(ax, xp, p, fmt(p))
+
+    specs = [
+        ("(a) 정확도", [0.697, 0.830], [0.980, 0.960], lambda v: f"{v:.3f}",
+         ["Page\nHit@3", "FAQ\nHit@1"], 1.12, [0, 0.5, 1.0]),
+        ("(b) 오류율(%)", [None, None], [2.80, 10.83], lambda v: f"{v:.2f}",
+         ["오독률", "누락률"], 13, [0, 5, 10]),
+        ("(c) 지연(초)", [8.53, 21.50], [7.30, 15.89], lambda v: f"{v:.2f}",
+         ["P50", "P95"], 25, [0, 10, 20]),
+    ]
+    for ax, (title, c, p, fmt, ticks, ymax, yt) in zip(axes, specs):
+        bars(ax, c, p, fmt)
+        ax.set_xticks(xs, ticks, fontsize=fs_tick)
+        ax.set_title(title, fontsize=fs_title, fontweight="bold", color=INK, pad=4)
+        ax.set_ylim(0, ymax)
+        # 모든 막대에 값을 적었으므로 세로축은 지우고 그 폭을 막대에 준다
+        ax.set_yticks([])
+        ax.set_xlim(-0.52, 1.52)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.spines["bottom"].set_color("#999999")
+        ax.tick_params(colors=INK, length=0, labelsize=fs_tick)
+
+    fig.legend(handles=[Patch(**CTRL, label="대조군"), Patch(**PROP, label="제안 시스템")],
+               loc="upper center", ncol=2, frameon=False, fontsize=fs_tick,
+               bbox_to_anchor=(0.5, 1.0), handlelength=1.4, columnspacing=1.2)
+    fig.tight_layout(rect=(0, 0, 1, 0.91), w_pad=0.4)
+    fig.savefig(out, dpi=300, facecolor="white")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if len(sys.argv) > 2 and sys.argv[2] == "--column":
+        main_column(sys.argv[1])
+    else:
+        main(sys.argv[1])
